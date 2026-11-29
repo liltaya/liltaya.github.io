@@ -208,13 +208,18 @@
     <div class="sheet">
       <p class="kind">Card game, ENSC 251 team of four, Fall 2026</p>
       <h1 tabindex="-1">Virus.exe</h1>
-      <p class="lede">A two-player strategy card game for Software Design and Analysis for Engineers. Each player defends a computer made of four parts, CPU, memory, network and storage, and each suit of an ordinary 52-card deck targets one of them. Number cards deal damage, face cards make repairs and an ace raises a shield for one turn. Take down all four of the other player's parts to win; if the cards run out, the computer with the most health left wins.</p>
+      <p class="lede">A two-player strategy card game for Software Design and Analysis for Engineers. Each player defends a computer made of four parts, CPU, memory, network and storage, and each suit of an ordinary 52-card deck targets one of them. Number cards deal damage, face cards make repairs and an ace raises a shield for one turn. Each turn starts with a draw. Take down all four of the other player's parts to win; once the deck and both hands are used up, the computer with the most health left wins.</p>
       <dl class="facts">
         <div><dt>Built with</dt><dd>C++, object-oriented design</dd></div>
         <div><dt>My part</dt><dd>Proposed the concept and rules, designed the class model, and wrote the Game class (turns, card effects, win check) and the GameUI text interface</dd></div>
-        <div><dt>Status</dt><dd>In progress; the team is joining the classes into one build this term, so there are no screenshots yet</dd></div>
+        <div><dt>Status</dt><dd>Playable in the terminal; the team joined the classes into one build in November, and a game takes about four minutes</dd></div>
       </dl>
       <a class="btn go" href="https://github.com/liltaya/virus-exe" target="_blank" rel="noopener">View the code on GitHub</a>
+      <div class="shots">
+        <h2>The real thing, running</h2>
+        <figure><img class="dark" src="assets/img/virus-turn.webp" width="1560" height="1630" alt="Terminal output of one turn: Player 2's system and the enemy system with each part's suit and health, the card just drawn, five cards in hand with what each would do, and an attack that takes the enemy's storage from 15 to 11." loading="lazy"><figcaption>One turn: both systems, the card just drawn, what each card in hand would do, then an attack.</figcaption></figure>
+        <figure><img class="dark" src="assets/img/virus-end.webp" width="1560" height="890" alt="Terminal output at the end of a game: final health of both systems and the winner." loading="lazy"><figcaption>The end of a game.</figcaption></figure>
+      </div>
       <a class="next" href="#/work/buildscope"><small>Back to the first project</small><b>BuildScope</b></a>
     </div>
   </article>
