@@ -98,17 +98,17 @@
       <dl class="facts">
         <div><dt>Built with</dt><dd>Python, FastAPI, SQLAlchemy, SQLite, JavaScript, C++20</dd></div>
         <div><dt>Inside</dt><dd>DAG validation, a durable job queue with leases and crash recovery, flaky-test classification, benchmark slowdown detection, a logistic-regression failure model</dd></div>
-        <div><dt>Size</dt><dd>24 merged pull requests, 706 test cases, CI on Ubuntu and macOS, released as v0.1.0</dd></div>
+        <div><dt>Size</dt><dd>25 merged pull requests, 706 test cases, CI on Ubuntu and macOS, released as v0.1.0</dd></div>
       </dl>
-      <div class="proof"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path d="M14 24.5l7 7 13-15"/></svg><b>Tested 13 Nov 2026</b><span>pytest: 706 passed, 15 skipped, in 1 min 49 s on Linux with Python 3.12</span></div>
+      <div class="proof"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path d="M14 24.5l7 7 13-15"/></svg><b>Tested 28 Nov 2026</b><span>pytest: 706 passed, 15 skipped, in 1 min 18 s on Linux with Python 3.13</span></div>
       <a class="btn go" href="https://github.com/liltaya/buildscope-ai" target="_blank" rel="noopener">View the code on GitHub</a>
       <div class="shots">
         <h2>The real thing, running</h2>
-        <figure><img src="assets/img/buildscope-dashboard.webp" width="1800" height="1582" alt="The full BuildScope dashboard for the demo payments-ledger pipeline: a summary of 44 runs, the run matrix, the stage graph, commit timeline, unstable tests, benchmarks and failure risk." loading="lazy"><figcaption>The dashboard, captured from the running app with its built-in demo history.</figcaption></figure>
-        <figure><img src="assets/img/buildscope-run-matrix.webp" width="1400" height="312" alt="Run matrix: each column a run, each row a stage, failures and retries marked." loading="lazy"><figcaption>Run matrix: every stage of the last 30 runs.</figcaption></figure>
-        <figure><img src="assets/img/buildscope-regression.webp" width="1400" height="232" alt="Commit timeline with an open regression window from last good to first bad commit." loading="lazy"><figcaption>Regression window, from the last good commit to the first bad one.</figcaption></figure>
-        <figure><img src="assets/img/buildscope-benchmarks.webp" width="966" height="480" alt="Benchmark chart showing a 43.6 percent slowdown." loading="lazy"><figcaption>A 43.6% slowdown, flagged with median and MAD.</figcaption></figure>
-        <figure><img src="assets/img/buildscope-risk.webp" width="966" height="715" alt="Stage failure risk bars with the model's holdout ROC AUC." loading="lazy"><figcaption>Failure risk per stage, with the model's honest AUC.</figcaption></figure>
+        <figure><img src="assets/img/buildscope-dashboard.webp" width="1800" height="1549" alt="The full BuildScope dashboard for the demo payments-ledger pipeline: a summary of 44 runs, the run matrix, the stage graph, commit timeline, unstable tests, benchmarks and failure risk." loading="lazy"><figcaption>The dashboard, captured from the running app with its built-in demo history.</figcaption></figure>
+        <figure><img src="assets/img/buildscope-run-matrix.webp" width="1400" height="313" alt="Run matrix: each column a run, each row a stage, failures and retries marked." loading="lazy"><figcaption>Run matrix: every stage of the last 30 runs.</figcaption></figure>
+        <figure><img src="assets/img/buildscope-regression.webp" width="1400" height="307" alt="Commit timeline with a recovered and an open regression window, each from last good to first bad commit." loading="lazy"><figcaption>Regression windows, from the last good commit to the first bad one.</figcaption></figure>
+        <figure><img src="assets/img/buildscope-benchmarks.webp" width="966" height="476" alt="Benchmark chart showing a 43.6 percent slowdown." loading="lazy"><figcaption>A 43.6% slowdown, flagged with median and MAD.</figcaption></figure>
+        <figure><img src="assets/img/buildscope-risk.webp" width="966" height="548" alt="Stage failure risk bars with the model's holdout ROC AUC of 0.84." loading="lazy"><figcaption>Failure risk per stage, with the model's honest AUC.</figcaption></figure>
       </div>
       <a class="next" href="#/work/construction"><small>Next project</small><b>Construction Analytics Dashboard</b></a>
     </div>
