@@ -97,7 +97,7 @@
       <p class="lede">BuildScope runs CI pipelines on your own machine and keeps every attempt, test result and benchmark sample. From that history it answers the questions CI dashboards leave to you: which commit broke the build, which tests are flaky rather than broken, and which stage got slower and by how much.</p>
       <dl class="facts">
         <div><dt>Built with</dt><dd>Python, FastAPI, SQLAlchemy, SQLite, JavaScript, C++20</dd></div>
-        <div><dt>Inside</dt><dd>DAG validation, a durable job queue with leases and crash recovery, flaky-test classification, benchmark slowdown detection, a logistic-regression failure model</dd></div>
+        <div><dt>Inside</dt><dd>DAG validation, a durable job queue with leases and crash recovery, flaky-test classification, benchmark slowdown detection, a logistic-regression failure model at 0.84 holdout ROC AUC</dd></div>
         <div><dt>Size</dt><dd>25 merged pull requests, 706 test cases, CI on Ubuntu and macOS, released as v0.1.0</dd></div>
       </dl>
       <div class="proof"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path d="M14 24.5l7 7 13-15"/></svg><b>Tested 28 Nov 2026</b><span>pytest: 706 passed, 15 skipped, in 1 min 18 s on Linux with Python 3.13</span></div>
@@ -211,7 +211,7 @@
       <p class="lede">A two-player strategy card game for Software Design and Analysis for Engineers. Each player defends a computer made of four parts, CPU, memory, network and storage, and each suit of an ordinary 52-card deck targets one of them. Number cards deal damage, face cards make repairs and an ace raises a shield for one turn. Each turn starts with a draw. Take down all four of the other player's parts to win; once the deck and both hands are used up, the computer with the most health left wins.</p>
       <dl class="facts">
         <div><dt>Built with</dt><dd>C++, object-oriented design</dd></div>
-        <div><dt>My part</dt><dd>Proposed the concept and rules, designed the class model, and wrote the Game class (turns, card effects, win check) and the GameUI text interface</dd></div>
+        <div><dt>My part</dt><dd>Proposed the concept and rules, designed the class model, and wrote the Game class (turns, auto draw, card targeting, round-based win check) and the GameUI text interface</dd></div>
         <div><dt>Status</dt><dd>Playable in the terminal; the team joined the classes into one build in November, and a game takes about four minutes</dd></div>
       </dl>
       <a class="btn go" href="https://github.com/liltaya/virus-exe" target="_blank" rel="noopener">View the code on GitHub</a>

@@ -2,7 +2,7 @@
 
 Source for my portfolio: **[liltaya.github.io](https://liltaya.github.io)**
 
-Each project has a 3D model drawn in code with three.js, and the pages turn in 3D as you move between them. The models are stylised; every project page also shows real screenshots and real test results, captured on 13 November 2026 by building and running the projects themselves.
+Each project has a 3D model drawn in code with three.js, and the pages turn in 3D as you move between them. The models are stylised; every project page also shows real screenshots and real test results, captured by building and running the projects themselves: on 13 November 2026, and again on 28 November 2026 for BuildScope and Virus.exe.
 
 ```text
 index.html                      all pages and their content
