@@ -4,7 +4,7 @@ import { C, builders, makePlatform } from './models.js';
 
 const html = document.documentElement;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const PROJECTS = ['buildscope', 'construction', 'platform', 'robot', 'virus'];
+const PROJECTS = ['forge', 'buildscope', 'construction', 'platform', 'robot', 'virus'];
 const TOP = ['home', 'work', 'about', 'path', 'contact'];
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

@@ -64,7 +64,7 @@
   <section class="page t-ink" id="work" data-page data-theme="ink" data-title="Work" data-stage>
     <div class="w-head">
       <h1 tabindex="-1">Work</h1>
-      <p>Five projects: three I designed and built alone, two made with SFU teams.</p>
+      <p>Six projects: three I designed and built alone, two made with SFU teams, and one I direct while an AI assistant writes the code.</p>
     </div>
     <div></div>
     <div class="w-foot">
@@ -73,7 +73,7 @@
           <p id="w-kind"></p>
           <h2 id="w-name"></h2>
           <p id="w-line"></p>
-          <a class="btn go" id="w-open" href="#/work/buildscope">Open</a>
+          <a class="btn go" id="w-open" href="#/work/forge">Open</a>
         </div>
       </div>
       <div class="w-ctrl">
@@ -84,6 +84,50 @@
     </div>
     <div id="w-tabs" aria-label="Choose a project"></div>
   </section>
+
+  <article class="page project t-ink" id="p-forge" data-page data-theme="ink" data-name="FORGE" data-big="FORGE" data-kind="Simulation and 3D, December 2026" data-line="A forging cell that runs on physics: break one machine and watch the fault travel through the others.">
+    <div class="stage" data-stage>
+      <a class="btn" href="#/work">All work</a>
+      <img class="stage-fallback" src="assets/img/forge-overview.webp" width="1600" height="960" alt="" loading="lazy">
+      <p class="stage-note">The model: a billet leaves the belt, one robot loads the press, the other takes the forging back, and the pump keeps coolant moving. Drag to turn it.</p>
+    </div>
+    <div class="sheet">
+      <p class="kind">Simulation and 3D, December 2026</p>
+      <h1 tabindex="-1">FORGE</h1>
+      <p class="lede">FORGE simulates a small aluminium forging cell: a conveyor, two robots, a hydraulic press and the coolant loop that keeps them from overheating. Block the cooling air of one pump motor and, 43 simulated minutes later, the motor trips, the coolant stops, the die overheats, the press holds and the belt fills up. None of that is scripted. It follows from the equations.</p>
+      <div class="row">
+        <a class="btn go" href="forge/">Run it in your browser</a>
+        <a class="btn" href="https://github.com/liltaya/forge" target="_blank" rel="noopener">View the code on GitHub</a>
+      </div>
+      <dl class="facts">
+        <div><dt>Built with</dt><dd>C++20, WebAssembly, Python, FastAPI, SQLite, TypeScript, React, three.js</dd></div>
+        <div><dt>Inside</dt><dd>25 coupled states solved 500 times per simulated second, 32 sensors with noise and drift, 9 faults that change the physics and never the readings, an energy balance that closes to 4 parts in a billion</dd></div>
+        <div><dt>Checked against</dt><dd>A manufacturer's pump catalogue, ISO bearing life, steam tables and hand calculations. No real plant has been measured, so it is a study tool and not a controller.</dd></div>
+        <div><dt>My part</dt><dd>The brief, the requirements and the decisions on scope. The code so far was written to that brief by an AI coding assistant.</dd></div>
+      </dl>
+      <div class="proof"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path d="M14 24.5l7 7 13-15"/></svg><b>Tested 23 Dec 2026</b><span>99 engine, 136 service, 22 interface and 15 browser tests passed on Linux</span></div>
+      <div class="shots">
+        <h2>Every machine, up close</h2>
+        <p>Each one is built from code, without model files, and moves with the simulation. Open one to see its readings, or take it apart.</p>
+        <div class="machines">
+          <a href="forge/#/inspect/CV-101"><img src="assets/img/forge-cv-101.webp" width="900" height="675" alt="Belt conveyor with its drive end in front: gear motor, drum, chain-link belt and side guides." loading="lazy"><b>CV-101</b><span>Belt conveyor</span></a>
+          <a href="forge/#/inspect/R-201"><img src="assets/img/forge-r-201.webp" width="900" height="675" alt="Robot arm on a floor plate with its upper arm raised and its gripper forward." loading="lazy"><b>R-201, R-202</b><span>Loading and unloading robot</span></a>
+          <a href="forge/#/inspect/PR-301"><img src="assets/img/forge-pr-301.webp" width="900" height="675" alt="Four-column hydraulic press with the ram raised over a round die." loading="lazy"><b>PR-301</b><span>Forging press</span></a>
+          <a href="forge/#/inspect/HPU-301"><img src="assets/img/forge-hpu-301.webp" width="900" height="675" alt="Hydraulic power unit: oil tank with motor, pump and valves on top and a gas accumulator beside it." loading="lazy"><b>HPU-301</b><span>Hydraulic unit</span></a>
+          <a href="forge/#/inspect/HPU-301"><img src="assets/img/forge-hpu-301-apart.webp" width="900" height="675" alt="The hydraulic unit with its motor pulled apart along the shaft: fan cover, fan, end shields, stator windings, rotor, coupling and pump." loading="lazy"><b>HPU-301</b><span>The unit, its motor taken apart</span></a>
+          <a href="forge/#/inspect/P-401"><img src="assets/img/forge-p-401.webp" width="900" height="675" alt="Centrifugal pump and motor on a base frame, with suction and discharge flanges." loading="lazy"><b>P-401</b><span>Coolant pump</span></a>
+          <a href="forge/#/inspect/P-401"><img src="assets/img/forge-p-401-apart.webp" width="900" height="675" alt="The coolant pump pulled apart: fan, stator, rotor, bracket, bronze impeller and casing in a line." loading="lazy"><b>P-401</b><span>The pump, taken apart</span></a>
+          <a href="forge/#/inspect/CT-401"><img src="assets/img/forge-ct-401.webp" width="900" height="675" alt="Dry cooler on legs: finned coil below, large axial fan behind a wire guard on top." loading="lazy"><b>CT-401</b><span>Dry cooler</span></a>
+          <a href="forge/#/inspect/T-401"><img src="assets/img/forge-t-401.webp" width="900" height="675" alt="Upright coolant tank on three legs with a level gauge on its side." loading="lazy"><b>T-401</b><span>Coolant tank</span></a>
+        </div>
+        <h2>The real thing, running</h2>
+        <figure><img src="assets/img/forge-overview.webp" width="1600" height="960" alt="The FORGE overview after the coolant pump has tripped: billets queue on the belt, the press is held because the die is too hot, and three machines carry warning or alarm marks." loading="lazy"><figcaption>The overview, 80 simulated minutes after the pump motor lost its cooling air.</figcaption></figure>
+        <figure><img src="assets/img/forge-lab.webp" width="1600" height="960" alt="Scenario lab: a diagram of the machines the fault reached and after how long, a table comparing the healthy run with the faulty one, and six charts." loading="lazy"><figcaption>The scenario lab runs the cell twice, with and without the fault: 434 parts instead of 719.</figcaption></figure>
+        <figure><img src="assets/img/forge-energy.webp" width="1600" height="960" alt="Energy screen: consumption, peak demand and load factor, demand per interval, shares by machine and the energy balance." loading="lazy"><figcaption>Energy, demand and cost, read from the engine's own counters.</figcaption></figure>
+      </div>
+      <a class="next" href="#/work/buildscope"><small>Next project</small><b>BuildScope</b></a>
+    </div>
+  </article>
 
   <article class="page project t-ink" id="p-buildscope" data-page data-theme="ink" data-name="BuildScope" data-big="BuildScope" data-kind="Developer tool, solo, Oct to Nov 2026" data-line="A CI runner for your own machine that finds the commit that broke the build.">
     <div class="stage" data-stage>
@@ -220,7 +264,7 @@
         <figure><img class="dark" src="assets/img/virus-turn.webp" width="1560" height="1630" alt="Terminal output of one turn: Player 2's system and the enemy system with each part's suit and health, the card just drawn, five cards in hand with what each would do, and an attack that takes the enemy's storage from 15 to 11." loading="lazy"><figcaption>One turn: both systems, the card just drawn, what each card in hand would do, then an attack.</figcaption></figure>
         <figure><img class="dark" src="assets/img/virus-end.webp" width="1560" height="890" alt="Terminal output at the end of a game: final health of both systems and the winner." loading="lazy"><figcaption>The end of a game.</figcaption></figure>
       </div>
-      <a class="next" href="#/work/buildscope"><small>Back to the first project</small><b>BuildScope</b></a>
+      <a class="next" href="#/work/forge"><small>Back to the first project</small><b>FORGE</b></a>
     </div>
   </article>
 
@@ -248,7 +292,7 @@
       </div>
     </div>
     <div class="stage" data-stage>
-      <p class="stage-note">All five projects at once. Drag to turn them.</p>
+      <p class="stage-note">All six projects at once. Drag to turn them.</p>
     </div>
   </section>
 
@@ -266,6 +310,7 @@
         <li><span>Sep to Oct</span><a href="#/work/construction">Construction Analytics Dashboard</a></li>
         <li><span>Oct to Nov</span><a href="#/work/buildscope">BuildScope</a>, released as v0.1.0</li>
         <li><span>Fall</span><a href="#/work/virus">Virus.exe</a> with my ENSC 251 team</li>
+        <li><span>Dec</span><a href="#/work/forge">FORGE</a>, a forging cell simulated in the browser</li>
       </ul></div>
       <div class="year nextup"><b>2027</b><ul>
         <li><span>Dec 2026 to Aug 2027</span>Available for a full-time software or engineering co-op</li>

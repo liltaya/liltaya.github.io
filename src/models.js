@@ -1,4 +1,4 @@
-// The five project models and their turntable, all drawn in code with three.js.
+// The six project models and their turntable, all drawn in code with three.js.
 // Each builder returns { group, update(t) } where t is seconds since start.
 import * as THREE from 'three';
 
@@ -344,6 +344,105 @@ function virus() {
   return { group: g, update };
 }
 
-export const builders = { buildscope, construction, platform, robot, virus };
+// FORGE: a forging cell. Hot billets ride the belt, one robot loads the press, the
+// slide flattens the billet, the other robot puts it back, and coolant runs behind.
+const track = (keys, p) => {
+  let i = 0;
+  while (i < keys.length - 2 && p >= keys[i + 1][0]) i++;
+  const [a, ...from] = keys[i], [b, ...to] = keys[i + 1], k = ease(clamp01((p - a) / (b - a)));
+  return from.map((v, j) => v + (to[j] - v) * k);
+};
+function arm(x, z, color) {
+  const L1 = 0.95, L2 = 0.92, H = 0.72;
+  const g = new THREE.Group(); g.position.set(x, 0.14, z);
+  g.add(cyl(0.27, 0.16, C.ink, 0, 0.08, 0, 28), cyl(0.17, 0.44, color, 0, 0.36, 0, 24));
+  const yaw = new THREE.Group(); yaw.position.y = H; g.add(yaw);
+  const joint = (r, w) => { const j = cyl(r, w, C.ink, 0, 0, 0, 20); j.rotation.x = Math.PI / 2; return j; };
+  const upper = new THREE.Group(); yaw.add(upper);
+  upper.add(box(L1, 0.17, 0.2, color, L1 / 2, 0, 0), joint(0.17, 0.3));
+  const fore = new THREE.Group(); fore.position.x = L1; upper.add(fore);
+  fore.add(box(L2, 0.12, 0.14, color, L2 / 2, 0, 0), joint(0.13, 0.24));
+  const hand = new THREE.Group();
+  hand.add(box(0.12, 0.2, 0.12, C.ink, 0, 0.2, 0), box(0.05, 0.16, 0.12, C.steel, -0.13, 0.03, 0), box(0.05, 0.16, 0.12, C.steel, 0.13, 0.03, 0), box(0.31, 0.05, 0.12, C.steel, 0, 0.11, 0));
+  function reach(px, py, pz) {
+    hand.position.set(px, py, pz);
+    const dx = px - x, dz = pz - z, r = Math.hypot(dx, dz), h = py + 0.3 - 0.14 - H;
+    const d = Math.min(Math.hypot(r, h), L1 + L2 - 0.001);
+    yaw.rotation.y = -Math.atan2(dz, dx);
+    upper.rotation.z = Math.atan2(h, r) + Math.acos((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d));
+    fore.rotation.z = Math.acos((L1 * L1 + L2 * L2 - d * d) / (2 * L1 * L2)) - Math.PI;
+  }
+  return { group: g, hand, reach };
+}
+function forge() {
+  const g = new THREE.Group(), T = 6, GAP = 0.78, BELT = 0.7, DIE = 0.89, Z = 1.2, PRESS = -0.5, IN = -1.15, OUT = 1.15;
+  g.add(box(5.1, 0.14, 3.5, C.bone, 0, 0.07, 0));
+
+  g.add(box(4.7, 0.13, 0.62, C.ink, 0, 0.58, Z), box(4.7, 0.09, 0.05, C.cobalt, 0, 0.66, Z - 0.33), box(4.7, 0.09, 0.05, C.cobalt, 0, 0.66, Z + 0.33));
+  for (const x of [-2.1, -0.7, 0.7, 2.1]) g.add(box(0.09, 0.4, 0.5, C.dim, x, 0.34, Z, false));
+  const drums = [-2.35, 2.35].map((x) => { const d = cyl(0.075, 0.6, C.steel, x, 0.58, Z, 8); d.rotation.x = Math.PI / 2; g.add(d); return d; });
+
+  g.add(box(1.4, 0.5, 1.15, C.navy, 0, 0.39, PRESS), box(0.8, 0.16, 0.7, C.steel, 0, 0.72, PRESS));
+  for (const x of [-0.56, 0.56]) for (const z of [-0.42, 0.42]) g.add(cyl(0.065, 2.35, C.steel, x, 1.8, PRESS + z, 16, false));
+  g.add(box(1.5, 0.42, 1.2, C.navy, 0, 3.05, PRESS), cyl(0.3, 0.4, C.cobalt, 0, 3.45, PRESS, 28));
+  const slide = new THREE.Group(); g.add(slide);
+  slide.add(box(1.4, 0.3, 1.1, C.bone, 0, 0.15, PRESS), box(0.7, 0.14, 0.6, C.steel, 0, -0.07, PRESS));
+  const rod = cyl(0.13, 1, C.steel, 0, 0, PRESS, 20, false); g.add(rod);
+
+  const hot = mat(C.orange, { emissive: C.orange, emissiveIntensity: 0.45, flatShading: false });
+  const billet = () => { const b = cyl(0.13, 0.2, hot, 0, 0, 0, 24); g.add(b); return b; };
+  const flat = (b, k) => b.scale.set(1 + 0.45 * k, 1 - 0.5 * k, 1 + 0.45 * k);
+  const queue = [billet(), billet()], done = [billet(), billet()], part = billet();
+  done.forEach((b) => flat(b, 1));
+
+  const loader = arm(-1.3, 0.05, C.bone), unloader = arm(1.3, 0.05, C.bone);
+  g.add(loader.group, loader.hand, unloader.group, unloader.hand);
+
+  g.add(box(0.95, 0.62, 0.85, C.navy, -1.85, 0.6, -1.15), box(1.02, 0.08, 0.92, C.bone, -1.85, 0.95, -1.15));
+  for (const x of [-0.4, 0.4]) for (const z of [-0.35, 0.35]) g.add(box(0.07, 0.2, 0.07, C.dim, -1.85 + x, 0.22, -1.15 + z, false));
+  const fan = new THREE.Group(); fan.position.set(-1.85, 1.04, -1.15); g.add(fan);
+  fan.add(cyl(0.09, 0.1, C.ink, 0, 0, 0, 16, false));
+  for (let i = 0; i < 5; i++) { const b = box(0.3, 0.02, 0.13, C.steel, 0, 0, 0, false), h = new THREE.Group(); b.position.x = 0.22; b.rotation.x = 0.45; h.rotation.y = (i / 5) * Math.PI * 2; h.add(b); fan.add(h); }
+
+  g.add(box(1.25, 0.1, 0.5, C.dim, 1.75, 0.2, -1.2));
+  const motor = cyl(0.2, 0.62, C.steel, 2.02, 0.5, -1.2, 24); motor.rotation.z = Math.PI / 2; g.add(motor);
+  const volute = cyl(0.29, 0.2, C.cobalt, 1.45, 0.5, -1.2, 32); volute.rotation.z = Math.PI / 2; g.add(volute);
+  g.add(cyl(0.07, 0.3, C.cobalt, 1.45, 0.86, -1.2, 16, false));
+
+  const loop = new THREE.CatmullRomCurve3([[1.45, 0.95, -1.2], [1.42, 1.42, -1.35], [0.9, 1.55, -1.45], [-1.2, 1.55, -1.45], [-1.78, 1.4, -1.5],
+    [-1.85, 0.7, -1.68], [-1.5, 0.27, -1.62], [0.6, 0.27, -1.55], [1.1, 0.35, -1.4], [1.2, 0.5, -1.2]].map((v) => new THREE.Vector3(...v)), false, 'centripetal');
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(loop, 120, 0.05, 10), new THREE.MeshStandardMaterial({ color: C.steel, roughness: 0.3, transparent: true, opacity: 0.45, depthWrite: false })));
+  const drops = Array.from({ length: 14 }, () => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), mat(C.cobalt, { emissive: C.cobalt, emissiveIntensity: 0.5, flatShading: false })); g.add(m); return m; });
+
+  const top = BELT + 0.05, pickIn = [IN, top, Z], dieAt = [0, DIE, PRESS], putOut = [OUT, top, Z];
+  const up = ([x, y, z], h) => [x, y + h, z];
+  const load = [[0, ...pickIn], [0.04, ...pickIn], [0.1, ...up(pickIn, 0.55)], [0.2, -0.75, 1.35, 0.15], [0.27, ...up(dieAt, 0.12)], [0.3, ...dieAt], [0.33, ...dieAt],
+    [0.4, -0.95, 1.3, 0.2], [0.62, ...up(pickIn, 0.6)], [0.86, ...up(pickIn, 0.5)], [0.98, ...pickIn], [1, ...pickIn]];
+  const unload = [[0, ...up(putOut, 0.55)], [0.25, 0.95, 1.35, 0.35], [0.56, 0.95, 1.3, 0.2], [0.63, ...dieAt], [0.66, ...dieAt], [0.72, 0.75, 1.35, 0.15], [0.82, ...up(putOut, 0.3)],
+    [0.87, ...putOut], [0.89, ...putOut], [1, ...up(putOut, 0.55)]];
+
+  function update(t) {
+    const p = (t / T) % 1;
+    const a = track(load, p), b = track(unload, p);
+    loader.reach(...a); unloader.reach(...b);
+    const [y] = track([[0, 2.15], [0.4, 2.15], [0.47, 1.0], [0.51, 1.0], [0.58, 2.15], [1, 2.15]], p);
+    slide.position.y = y; rod.scale.y = 2.85 - y - 0.3; rod.position.y = (2.85 + y + 0.3) / 2;
+
+    flat(part, clamp01((p - 0.455) / 0.02));
+    if (p < 0.31) part.position.set(...a);
+    else if (p < 0.645) part.position.set(0, DIE - 0.05 * clamp01((p - 0.455) / 0.02), PRESS);
+    else if (p < 0.88) part.position.set(...b);
+    else part.position.set(OUT + GAP * (p - 0.88), top - 0.05, Z);
+    queue.forEach((q, i) => { const x = IN - GAP * (i + 1 - p); q.position.set(x, top, Z); q.scale.setScalar(ease(clamp01((x + 2.5) / 0.2)) || 0.001); });
+    done.forEach((d, i) => { const x = OUT + GAP * (i + 0.12 + p), k = ease(clamp01((2.5 - x) / 0.2)) || 0.001; d.position.set(x, top - 0.05, Z); d.scale.set(1.45 * k, 0.5 * k, 1.45 * k); });
+
+    drums.forEach((d) => { d.rotation.y = -p * Math.PI * 2; });
+    fan.rotation.y = p * Math.PI * 2 * 4;
+    drops.forEach((d, i) => { loop.getPointAt((i / drops.length + p * (6 / drops.length)) % 1, d.position); });
+  }
+  return { group: g, update };
+}
+
+export const builders = { forge, buildscope, construction, platform, robot, virus };
 // Seconds after which each model's animation repeats exactly.
-export const LOOP = { buildscope: 5.6, construction: 11, platform: 8, robot: 2 / 0.42, virus: 9 };
+export const LOOP = { forge: 6, buildscope: 5.6, construction: 11, platform: 8, robot: 2 / 0.42, virus: 9 };
