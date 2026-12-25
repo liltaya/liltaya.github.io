@@ -1,0 +1,32 @@
+{
+  "lighthouse": "13.9.1",
+  "base": "http://127.0.0.1:8001",
+  "rows": [
+    {
+      "path": "/",
+      "form": "mobile",
+      "performance": 69,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "fcp_ms": 903,
+      "lcp_ms": 903,
+      "tbt_ms": 1852,
+      "cls": 0,
+      "transfer_kb": 2257
+    },
+    {
+      "path": "/",
+      "form": "desktop",
+      "performance": 93,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "fcp_ms": 241,
+      "lcp_ms": 1663,
+      "tbt_ms": 46,
+      "cls": 0,
+      "transfer_kb": 2257
+    }
+  ]
+}

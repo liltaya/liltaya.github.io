@@ -1,0 +1,155 @@
+---
+// A build-time chart of one recorded FORGE signal: the healthy run against the faulty one.
+import data from '../data/forge-exp001.json';
+import { extent, linePath, linear, padded } from '../lib/chart';
+
+interface Props {
+  signal: string;
+  title?: string;
+  height?: number;
+  /** Adds a cursor and a value readout that the lab bench moves. */
+  interactive?: boolean;
+  /** Horizontal reference lines, such as an alarm limit. */
+  limits?: { value: number; label: string }[];
+}
+
+const { signal, title, height = 210, interactive = false, limits = [] } = Astro.props;
+const series = data.signals.find((entry) => entry.id === signal);
+if (!series) throw new Error(`Signal not recorded: ${signal}`);
+
+const width = 640;
+const pad = { top: 18, right: 12, bottom: 30, left: 50 };
+const sx = linear([0, data.scenario.duration], [pad.left, width - pad.right]);
+const domain = padded(extent(series.healthy, series.faulty, limits.map((limit) => limit.value)));
+const sy = linear(domain, [height - pad.bottom, pad.top]);
+const healthy = linePath(data.time, series.healthy, sx, sy);
+const faulty = linePath(data.time, series.faulty, sx, sy);
+const ticks = [0, 30, 60, 90, 120];
+const yTicks = [domain[0] + (domain[1] - domain[0]) * 0.15, domain[0] + (domain[1] - domain[0]) * 0.85];
+const faultX = sx(data.scenario.fault_at);
+---
+
+<figure class="trace" data-trace={interactive ? signal : undefined} data-x0={pad.left} data-x1={width - pad.right}>
+  <figcaption>
+    <span class="label">{series.equipment} · {title ?? series.name}</span>
+    {
+      interactive ? (
+        <span class="label values">
+          <span class="num now" data-now>n/a</span> {series.unit}
+          <span class="was">
+            healthy <span class="num" data-was>n/a</span>
+          </span>
+        </span>
+      ) : (
+        <span class="label unit">{series.unit}</span>
+      )
+    }
+  </figcaption>
+  <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${series.equipment} ${series.name} over two simulated hours, healthy run and faulty run.`}>
+    {yTicks.map((tick) => (
+      <g>
+        <line x1={pad.left} x2={width - pad.right} y1={sy(tick)} y2={sy(tick)} class="grid" />
+        <text x={pad.left - 8} y={sy(tick) + 3.5} text-anchor="end">{Math.round(tick)}</text>
+      </g>
+    ))}
+    {ticks.map((tick) => (
+      <text x={sx(tick * 60)} y={height - 9} text-anchor={tick === 0 ? 'start' : tick === 120 ? 'end' : 'middle'}>{tick} min</text>
+    ))}
+    {limits.map((limit) => (
+      <g>
+        <line x1={pad.left} x2={width - pad.right} y1={sy(limit.value)} y2={sy(limit.value)} class="limit" />
+        <text x={width - pad.right} y={sy(limit.value) - 4} text-anchor="end" class="limit-text">{limit.label}</text>
+      </g>
+    ))}
+    <line x1={faultX} x2={faultX} y1={pad.top} y2={height - pad.bottom} class="fault" />
+    <path d={healthy} class="healthy" />
+    <path d={faulty} class="faulty" />
+    {interactive && <line x1={pad.left} x2={pad.left} y1={pad.top} y2={height - pad.bottom} class="cursor" data-cursor />}
+  </svg>
+</figure>
+
+<style>
+  .trace {
+    margin: 0;
+  }
+
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.2rem var(--s-4);
+    margin-bottom: var(--s-2);
+  }
+
+  figcaption .label:first-child {
+    color: var(--text);
+  }
+
+  svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  text {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    fill: var(--muted);
+  }
+
+  .grid {
+    stroke: var(--line);
+  }
+
+  .fault {
+    stroke: var(--amber);
+    stroke-dasharray: 2 3;
+  }
+
+  path {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+    stroke-linejoin: round;
+  }
+
+  .healthy {
+    stroke: var(--muted);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+  }
+
+  .faulty {
+    stroke: var(--cyan);
+    stroke-width: 1.6;
+  }
+
+  .limit {
+    stroke: var(--amber);
+    stroke-opacity: 0.55;
+    stroke-width: 1;
+  }
+
+  .limit-text {
+    fill: var(--amber);
+  }
+
+  .cursor {
+    stroke: var(--text);
+    stroke-width: 1;
+  }
+
+  .values {
+    display: flex;
+    gap: 0.9em;
+    white-space: nowrap;
+  }
+
+  .values .now {
+    color: var(--cyan);
+  }
+
+  .values .was {
+    display: inline-flex;
+    gap: 0.4em;
+  }
+</style>

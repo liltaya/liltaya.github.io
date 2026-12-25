@@ -1,0 +1,94 @@
+---
+import 'katex/dist/katex.min.css';
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../lib/site';
+
+export async function getStaticPaths() {
+  // Drafts are visible while writing (npm run dev) and never reach a build.
+  const notes = await getCollection('notes', ({ data }) => import.meta.env.DEV || !data.draft);
+  return notes.map((note) => ({ params: { slug: note.id }, props: { note } }));
+}
+
+const { note } = Astro.props;
+const { Content } = await render(note);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: note.data.title,
+  description: note.data.summary,
+  datePublished: note.data.date.toISOString(),
+  author: { '@type': 'Person', name: site.name, url: site.url },
+};
+---
+
+<Base title={note.data.title} description={note.data.summary} type="article" jsonLd={jsonLd}>
+  <article class="wrap note">
+    <header>
+      <a class="label back" href="/notes/"><span aria-hidden="true">←</span> Engineering Notes</a>
+      {note.data.draft && <p class="draft label">Draft. Not published.</p>}
+      <h1>{note.data.title}</h1>
+      <p class="lede muted">{note.data.summary}</p>
+      <p class="label"><time datetime={note.data.date.toISOString()}>{note.data.date.toISOString().slice(0, 10)}</time> · {site.name}</p>
+    </header>
+    <div class="prose"><Content /></div>
+  </article>
+</Base>
+
+<style>
+  .note {
+    display: grid;
+    gap: var(--s-7);
+    padding-block: var(--s-8) var(--s-10);
+  }
+
+  header {
+    display: grid;
+    gap: var(--s-4);
+    max-width: 52rem;
+  }
+
+  h1 {
+    font-size: var(--t-h2);
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    min-height: 2.75rem;
+    text-decoration: none;
+  }
+
+  .draft {
+    justify-self: start;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid var(--amber);
+    color: var(--amber);
+  }
+
+  .prose :global(h2) {
+    margin-top: 2.2em;
+    font-size: var(--t-h3);
+    letter-spacing: -0.012em;
+  }
+
+  .prose :global(pre) {
+    padding: var(--s-4);
+    border: 1px solid var(--line);
+    overflow-x: auto;
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
+
+  .prose :global(:not(pre) > code) {
+    padding: 0.1em 0.35em;
+    background: var(--surface);
+  }
+
+  .prose :global(.katex-display) {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.4rem;
+  }
+</style>

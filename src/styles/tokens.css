@@ -1,0 +1,45 @@
+/* Design tokens. Every colour, size and space on the site comes from here. */
+:root {
+  --obsidian: #08090b;
+  --graphite: #111318;
+  --surface: #191c22;
+  --text: #f2f4f8;
+  --muted: #9299a6;
+  --cyan: #54d6ff;
+  --amber: #f2a93b;
+  --line: rgb(242 244 248 / 0.1);
+  --line-strong: rgb(242 244 248 / 0.2);
+  --cyan-wash: rgb(84 214 255 / 0.08);
+  --amber-wash: rgb(242 169 59 / 0.1);
+
+  --sans: 'Instrument Sans Variable', 'Helvetica Neue', Arial, system-ui, sans-serif;
+  --mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Type scale, ratio about 1.25, fluid between 360 and 1440 px. */
+  --t-micro: 0.6875rem;
+  --t-small: 0.8125rem;
+  --t-body: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+  --t-lede: clamp(1.125rem, 1.02rem + 0.5vw, 1.375rem);
+  --t-h3: clamp(1.1875rem, 1.1rem + 0.4vw, 1.4375rem);
+  --t-h2: clamp(1.75rem, 1.35rem + 1.8vw, 2.875rem);
+  --t-h1: clamp(2.5rem, 1.5rem + 4.6vw, 5.5rem);
+  --t-display: clamp(2.75rem, 1.2rem + 7vw, 7.25rem);
+
+  /* Spacing on a 4 px base. */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4rem;
+  --s-9: 6rem;
+  --s-10: clamp(5rem, 3rem + 8vw, 10rem);
+
+  --gutter: clamp(1.25rem, 0.5rem + 3.4vw, 3.5rem);
+  --measure: 66ch;
+  --max: 84rem;
+  --nav-h: 3.5rem;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}

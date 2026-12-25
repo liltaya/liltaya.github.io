@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page not found" description="This page does not exist.">
+  <div class="wrap missing">
+    <span class="label"><b>404</b> · no such page</span>
+    <h1>Nothing is filed here.</h1>
+    <p class="lede muted">The address may be from the previous version of this site. These still exist:</p>
+    <div class="row">
+      <a class="btn primary" href="/">Home</a>
+      <a class="btn" href="/work/">Work</a>
+      <a class="btn" href="/lab/">The Engineering Lab</a>
+      <a class="btn" href="/recruiter/">Recruiter view</a>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .missing {
+    display: grid;
+    gap: var(--s-5);
+    justify-items: start;
+    padding-block: var(--s-10);
+    min-height: 60vh;
+    align-content: center;
+  }
+</style>

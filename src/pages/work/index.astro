@@ -1,0 +1,135 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { image, projects } from '../../content/projects';
+---
+
+<Base title="Work" description="Six projects by Taisiia Mamenko: a simulated forging cell, a local CI runner, a Qt6 analytics desktop app, a Flask service with a log analyzer, a stair-climbing robot and a C++ card game.">
+  <header class="wrap head">
+    <span class="label"><b>Work</b> · 2025 to 2026</span>
+    <h1>Six projects.</h1>
+    <p class="lede muted">Three designed and built alone, two made with SFU teams, and FORGE, the newest one. Each page shows the software running and says how its numbers were measured.</p>
+  </header>
+
+  <div class="wrap">
+    <ol class="list">
+      {
+        projects.map((project, index) => (
+          <li>
+            <a href={`/work/${project.slug}/`}>
+              <span class="num n">{String(index + 1).padStart(2, '0')}</span>
+              <span class="body">
+                <span class="name">{project.name}</span>
+                <span class="line">{project.line}</span>
+                <span class="label">{project.kind} · {project.period} · {project.team}</span>
+                <span class="stack mono">{project.stack.join(' · ')}</span>
+              </span>
+              <span class="media">
+                <Image src={image(project.cover)} widths={[320, 640]} sizes="(max-width: 54rem) 100vw, 20rem" alt="" loading={index < 2 ? 'eager' : 'lazy'} />
+              </span>
+              <span class="go" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</Base>
+
+<style>
+  .head {
+    display: grid;
+    gap: var(--s-5);
+    padding-block: var(--s-9) var(--s-7);
+  }
+
+  .list {
+    margin: 0 0 var(--s-10);
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .list a {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr) 20rem 2rem;
+    gap: clamp(1rem, 2vw, 2rem);
+    align-items: center;
+    padding-block: var(--s-6);
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+    transition: background 0.2s var(--ease);
+  }
+
+  .list a:hover {
+    background: var(--cyan-wash);
+    color: var(--text);
+  }
+
+  .n {
+    align-self: start;
+    padding-top: 0.6rem;
+    font-size: var(--t-small);
+    color: var(--cyan);
+  }
+
+  .body {
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .name {
+    font-size: var(--t-h2);
+    font-weight: 560;
+    font-stretch: 92%;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+  }
+
+  .line {
+    max-width: 52ch;
+    color: var(--muted);
+  }
+
+  .stack {
+    font-size: var(--t-small);
+    color: var(--muted);
+  }
+
+  .media {
+    border: 1px solid var(--line);
+    background: var(--graphite);
+    overflow: hidden;
+  }
+
+  .media :global(img) {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top left;
+  }
+
+  .go {
+    color: var(--cyan);
+    font-size: 1.25rem;
+    transition: transform 0.2s var(--ease);
+  }
+
+  .list a:hover .go {
+    transform: translateX(4px);
+  }
+
+  @media (max-width: 54rem) {
+    .list a {
+      grid-template-columns: 2.5rem minmax(0, 1fr);
+    }
+
+    .media {
+      grid-column: 2;
+    }
+
+    .go {
+      display: none;
+    }
+  }
+</style>

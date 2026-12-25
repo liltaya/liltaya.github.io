@@ -1,0 +1,408 @@
+---
+import Base from '../layouts/Base.astro';
+import { projects } from '../content/projects';
+import { site } from '../lib/site';
+
+const strongest = ['forge', 'buildscope', 'construction-dashboard', 'data-platform']
+  .map((slug) => projects.find((project) => project.slug === slug))
+  .filter((project) => project !== undefined);
+
+// As on the résumé of November 2026.
+const skills = [
+  ['Languages', 'Python, C++ (C++17/20), JavaScript, SQL, Java, MATLAB, Bash'],
+  ['Backend and data', 'FastAPI, Flask, REST APIs, Pydantic, SQLAlchemy 2.0, Alembic, PostgreSQL, SQLite, job queues'],
+  ['Front end and UI', 'HTML, CSS, JavaScript dashboards, Qt6 Widgets, custom QPainter charts'],
+  ['DevOps and testing', 'Git and GitHub, GitHub Actions, Docker, Linux, Nginx, systemd, pytest, GoogleTest, mypy, Ruff'],
+  ['Data and monitoring', 'Prometheus, Grafana, logistic regression, CSV, JSON, YAML and XML processing, data validation'],
+];
+
+const coursework = [
+  'Virus.exe card game (ENSC 251, Fall 2026, team of four): proposed the rules, designed the C++ class model and wrote the game engine.',
+  'Stair-climbing robot (ENSC 100, December 2025, team): helped assemble the robot and wrote the C++ code for its Raspberry Pi.',
+  'Boeing 737 software assurance research (September to December 2025): analysed how safety-critical aircraft software is verified and validated, and wrote a structured technical report.',
+  'MATLAB engineering analysis (January to May 2026): modelled engineering scenarios, automated calculations and validated results.',
+];
+---
+
+<Base title="Recruiter view" description={`${site.name}: education, skills, strongest projects, experience and availability on one printable page.`} type="profile">
+  <div class="wrap sheet">
+    <header class="top">
+      <div>
+        <span class="label"><b>Recruiter view</b> · one page, no 3D</span>
+        <h1>{site.name}</h1>
+        <p class="role">{site.role}</p>
+      </div>
+      <div class="actions no-print">
+        <a class="btn primary" href={site.resume}>Download résumé (PDF)</a>
+        <button type="button" class="btn" data-print>Print this page</button>
+      </div>
+    </header>
+
+    <dl class="quick">
+      <div><dt class="label">Available</dt><dd>{site.availability}<br /><span class="muted">{site.availabilityNote}</span></dd></div>
+      <div><dt class="label">Education</dt><dd>{site.education.degree}<br /><span class="muted">{site.education.school}, graduating {site.education.graduating}</span></dd></div>
+      <div><dt class="label">CGPA</dt><dd class="num">{site.education.cgpa}</dd></div>
+      <div><dt class="label">Location and status</dt><dd>{site.location}<br /><span class="muted">{site.workStatus}</span></dd></div>
+      <div>
+        <dt class="label">Contact</dt>
+        <dd>
+          <a href={`mailto:${site.email}`}>{site.email}</a><br />
+          <span class="no-print"><a href={site.linkedin} rel="noopener">LinkedIn</a> · <a href={site.github} rel="noopener">GitHub</a></span>
+          <span class="print-only">linkedin.com/in/taya-mamenko-2978b4323<br />github.com/liltaya · liltaya.github.io</span>
+        </dd>
+      </div>
+    </dl>
+
+    <section aria-labelledby="summary">
+      <h2 id="summary" class="label">Summary</h2>
+      <p class="summary">
+        Engineering Science student who builds tested software: a forging cell simulated from its physics in C++, a local CI runner with history analysis in Python, a Qt6 analytics desktop app and a Flask service deployed with Nginx, Docker and Prometheus. Every solo project runs its tests in CI on every change.
+      </p>
+    </section>
+
+    <section aria-labelledby="projects">
+      <h2 id="projects" class="label">Strongest projects</h2>
+      <ul class="projects">
+        {
+          strongest.map((project) => (
+            <li>
+              <div class="p-head">
+                <a class="p-name" href={`/work/${project.slug}/`}>{project.name}</a>
+                <span class="label">{project.period} · {project.team}</span>
+              </div>
+              <p>{project.line}</p>
+              <p class="mono stack">{project.stack.join(' · ')}</p>
+              <p class="proof">{project.evidence ? `${project.evidence.when}: ${project.evidence.what}.` : ''} {project.metrics.slice(1, 3).map((metric) => `${metric.value} ${metric.label}`).join('; ')}.</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <div class="two">
+      <section aria-labelledby="skills">
+        <h2 id="skills" class="label">Technical skills</h2>
+        <dl class="skills">
+          {skills.map(([group, items]) => <div><dt>{group}</dt><dd>{items}</dd></div>)}
+        </dl>
+      </section>
+
+      <div>
+        <section aria-labelledby="experience">
+          <h2 id="experience" class="label">Experience</h2>
+          <div class="job">
+            <p><strong>Branding Specialist</strong>, PlotUp Inc., Burnaby <span class="label">January to July 2025</span></p>
+            <ul>
+              <li>Owned the company’s visual identity end to end: designed the logo and business cards and built the website.</li>
+              <li>Turned stakeholder feedback into website and content updates, coordinated revisions and delivered on schedule.</li>
+            </ul>
+          </div>
+        </section>
+        <section aria-labelledby="coursework">
+          <h2 id="coursework" class="label">Team projects and coursework</h2>
+          <ul class="course">{coursework.map((line) => <li>{line}</li>)}</ul>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+  </script>
+</Base>
+
+<style>
+  .sheet {
+    display: grid;
+    gap: var(--s-7);
+    padding-block: var(--s-8) var(--s-10);
+  }
+
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: var(--s-5);
+  }
+
+  h1 {
+    margin-block: var(--s-3) var(--s-2);
+    font-size: clamp(2.25rem, 1.6rem + 3vw, 4rem);
+  }
+
+  .role {
+    font-size: var(--t-lede);
+    color: var(--muted);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+  }
+
+  .quick {
+    display: grid;
+    grid-template-columns: 1.2fr 1.5fr 0.6fr 1.2fr 1.4fr;
+    gap: 0 clamp(1rem, 2vw, 2rem);
+    border-block: 1px solid var(--line-strong);
+  }
+
+  .quick > div {
+    padding-block: var(--s-4);
+  }
+
+  .quick dd {
+    margin-top: 0.35rem;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .quick dd.num {
+    font-size: 1.5rem;
+    color: var(--cyan);
+  }
+
+  h2.label {
+    margin-bottom: var(--s-3);
+    font-size: var(--t-micro);
+    font-stretch: 100%;
+    color: var(--cyan);
+  }
+
+  .summary {
+    max-width: 78ch;
+    font-size: var(--t-lede);
+    line-height: 1.45;
+  }
+
+  .projects {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 clamp(2rem, 5vw, 5rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .projects li {
+    display: grid;
+    gap: 0.35rem;
+    padding-block: var(--s-4);
+    border-bottom: 1px solid var(--line);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .p-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.2rem var(--s-4);
+  }
+
+  .p-name {
+    font-size: var(--t-h3);
+    font-weight: 560;
+    letter-spacing: -0.012em;
+  }
+
+  .stack,
+  .proof {
+    font-size: var(--t-small);
+    color: var(--muted);
+  }
+
+  .two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-7) clamp(2rem, 5vw, 5rem);
+  }
+
+  .two > div {
+    display: grid;
+    gap: var(--s-6);
+    align-content: start;
+  }
+
+  .skills {
+    border-top: 1px solid var(--line);
+  }
+
+  .skills > div {
+    display: grid;
+    grid-template-columns: 9.5rem 1fr;
+    gap: var(--s-4);
+    padding-block: 0.7rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .skills dt {
+    color: var(--muted);
+  }
+
+  .job p .label {
+    display: inline;
+    margin-left: 0.6em;
+  }
+
+  .job ul,
+  .course {
+    margin: var(--s-2) 0 0;
+    padding-left: 1.1em;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .job li + li,
+  .course li + li {
+    margin-top: 0.35rem;
+  }
+
+  .job li::marker,
+  .course li::marker {
+    color: var(--muted);
+  }
+
+  .print-only {
+    display: none;
+  }
+
+  @media (max-width: 62rem) {
+    .quick {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .projects,
+    .two {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .quick,
+    .skills > div {
+      grid-template-columns: 1fr;
+    }
+
+    .skills > div {
+      gap: 0.1rem;
+    }
+  }
+
+  @media print {
+    @page {
+      size: letter;
+      margin: 12mm 13mm;
+    }
+
+    .sheet {
+      gap: 4.5mm;
+      padding: 0;
+      max-width: none;
+      font-size: 8.6pt;
+      line-height: 1.32;
+    }
+
+    h1 {
+      margin: 1mm 0 0.5mm;
+      font-size: 22pt;
+    }
+
+    .role,
+    .summary {
+      font-size: 9.5pt;
+      color: #000;
+    }
+
+    .label,
+    h2.label,
+    .muted,
+    .stack,
+    .proof,
+    .skills dt {
+      color: #333 !important;
+    }
+
+    .label,
+    h2.label {
+      font-size: 6.5pt;
+    }
+
+    h2.label {
+      margin-bottom: 1mm;
+    }
+
+    .quick {
+      grid-template-columns: 1.1fr 1.5fr 0.5fr 1.2fr 1.9fr;
+      border-color: #000;
+    }
+
+    .quick > div {
+      padding-block: 2mm;
+    }
+
+    .quick dd,
+    .projects li,
+    .skills > div,
+    .job ul,
+    .course {
+      font-size: 8.4pt;
+      line-height: 1.3;
+    }
+
+    .quick dd.num {
+      font-size: 12pt;
+      color: #000;
+    }
+
+    .projects {
+      grid-template-columns: 1fr 1fr;
+      gap: 0 8mm;
+    }
+
+    .projects li {
+      gap: 0.3mm;
+      padding-block: 1.6mm;
+      break-inside: avoid;
+    }
+
+    .p-name {
+      font-size: 10.5pt;
+    }
+
+    .stack,
+    .proof {
+      font-size: 7.6pt;
+    }
+
+    .two {
+      grid-template-columns: 1fr 1.15fr;
+      gap: 4mm 8mm;
+    }
+
+    .two > div {
+      gap: 3.5mm;
+    }
+
+    .skills > div {
+      grid-template-columns: 27mm 1fr;
+      padding-block: 1mm;
+    }
+
+    .quick,
+    .projects,
+    .projects li,
+    .skills,
+    .skills > div {
+      border-color: #999;
+    }
+
+    .print-only {
+      display: block;
+    }
+
+  }
+</style>

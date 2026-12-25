@@ -1,0 +1,137 @@
+---
+import { nav, site } from '../lib/site';
+
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => path === href || (href !== '/' && path.startsWith(href));
+---
+
+<header class="nav no-print">
+  <div class="wrap bar">
+    <a class="mark" href="/">
+      <span class="glyph" aria-hidden="true">TM</span>
+      <span class="name" aria-hidden="true">{site.name}</span>
+      <span class="sr-only">{site.name}, home</span>
+    </a>
+    <nav aria-label="Primary">
+      <ul>
+        {
+          nav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                {item.label === 'Recruiter view' ? (
+                  <>
+                    <span class="wide">Recruiter view</span>
+                    <span class="narrow">Recruiter</span>
+                  </>
+                ) : (
+                  item.label
+                )}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <a class="cv" href={site.resume}>Résumé <span aria-hidden="true">↓</span><span class="sr-only">(PDF)</span></a>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: var(--nav-h);
+    background: rgb(8 9 11 / 0.86);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: saturate(1.4) blur(12px);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: var(--s-5);
+    height: 100%;
+  }
+
+  .mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 2.75rem;
+    margin-right: auto;
+    text-decoration: none;
+    font-weight: 560;
+    letter-spacing: -0.01em;
+  }
+
+  .glyph {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid var(--line-strong);
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--cyan);
+  }
+
+  ul {
+    display: flex;
+    gap: clamp(0.25rem, 1.6vw, 1.75rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  nav a,
+  .cv {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 0.35rem;
+    font-family: var(--mono);
+    font-size: var(--t-small);
+    letter-spacing: 0.01em;
+    color: var(--muted);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  nav a:hover,
+  .cv:hover {
+    color: var(--text);
+  }
+
+  nav a[aria-current='page'] {
+    color: var(--text);
+    box-shadow: inset 0 -1px 0 var(--cyan);
+  }
+
+  .cv {
+    gap: 0.4em;
+    color: var(--text);
+  }
+
+  .narrow {
+    display: none;
+  }
+
+  @media (max-width: 46rem) {
+    .name,
+    .cv,
+    .wide {
+      display: none;
+    }
+
+    .narrow {
+      display: inline;
+    }
+
+    .bar {
+      gap: var(--s-3);
+    }
+  }
+</style>

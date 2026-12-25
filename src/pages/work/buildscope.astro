@@ -1,0 +1,225 @@
+---
+import CaseLayout from '../../layouts/CaseLayout.astro';
+import Section from '../../components/Section.astro';
+import Shot from '../../components/Shot.astro';
+import ArchDiagram from '../../components/ArchDiagram.astro';
+import BuildBench from '../../components/BuildBench.astro';
+import { bySlug } from '../../content/projects';
+
+const project = bySlug('buildscope');
+const sections = [
+  { id: 'problem', label: 'Problem' },
+  { id: 'constraints', label: 'Constraints' },
+  { id: 'architecture', label: 'Architecture' },
+  { id: 'approach', label: 'Approach' },
+  { id: 'demonstration', label: 'Demonstration' },
+  { id: 'challenges', label: 'Challenges' },
+  { id: 'validation', label: 'Testing' },
+  { id: 'results', label: 'Results' },
+  { id: 'contribution', label: 'Contribution' },
+  { id: 'limitations', label: 'Limitations' },
+  { id: 'source', label: 'Source' },
+];
+
+const parts = [
+  { id: 'cli', name: 'CLIs', tech: 'enqueue --approve, serve', x: 40, y: 40, w: 200, h: 84, knows: 'Which repository, pipeline and version to queue, and that the user approved it.', not: 'How stages run. A command line only writes a job to the queue.', note: 'Runs start only from an explicit approval on the command line. The API has no endpoint that executes anything.' },
+  { id: 'api', name: 'API and dashboard', tech: 'FastAPI · loopback only', x: 40, y: 236, w: 200, h: 84, knows: 'Read-only history: overview, insights and predictions for the dashboard.', not: 'Execution. Every route rejects non-loopback clients, foreign Host headers and cross-origin requests.', note: 'The dashboard is three static files under a default-src ’self’ content security policy. Charts are built as SVG without a library, and untrusted text is only inserted as text.' },
+  { id: 'core', name: 'Core', tech: 'pipelines · queue · analysis · ML', x: 380, y: 138, w: 210, h: 96, knows: 'Pipeline schemas and DAG validation, immutable versions, the job queue, regression, flakiness and benchmark analysis, datasets and training.', not: 'Who is asking. The CLIs, the API and the workers all call the same package.', note: 'Saving a pipeline with an existing name creates version n + 1. Earlier versions and the runs that reference them never change.' },
+  { id: 'workers', name: 'Worker processes', tech: 'leases · heartbeats', x: 720, y: 40, w: 210, h: 84, knows: 'How to claim one job atomically, renew its lease and run its stages in dependency order.', not: 'Other workers. Contention is settled by the database, not by messages.', note: 'A job is claimed with a single UPDATE that respects priority, one running job per repository, a global cap and round-robin fairness between repositories.' },
+  { id: 'stages', name: 'Stage supervisor', tech: 'Python or C++20', x: 720, y: 236, w: 210, h: 84, knows: 'One command as an argument list, its timeout and its output cap.', not: 'A shell. Arguments are never parsed by one.', note: 'Each attempt runs in its own process group. Timeout, cancellation and normal exit all kill the whole group, so nothing a stage leaves behind outlives it. A parity test runs one pipeline on both backends and requires identical persisted results.' },
+  { id: 'db', name: 'Store', tech: 'SQLite', x: 400, y: 300, w: 170, h: 62, knows: 'Runs, stage attempts, test cases, benchmark samples, jobs and worker heartbeats.', not: 'Anything outside this machine. Nothing leaves it.', note: 'Every transaction starts with BEGIN IMMEDIATE, which turns contention between workers into an ordinary wait in place of a failed lock upgrade.' },
+];
+
+const links = [
+  { d: 'M240 82H330V170H378', label: 'queue a job', lx: 318, ly: 72 },
+  { d: 'M240 278H330V200H378', label: 'read history', lx: 318, ly: 296 },
+  { d: 'M720 82H640V170H592', label: 'claim, renew, complete', lx: 652, ly: 72 },
+  { d: 'M825 124V234', label: 'process groups', lx: 825, ly: 184 },
+  { d: 'M485 234V298', label: '', lx: 0, ly: 0 },
+];
+
+const constraints = [
+  ['One trusted user, one machine', 'No server to run, no account, nothing leaves the machine. The server binds only to loopback.'],
+  ['The API never runs commands', 'Runs start only from enqueue with explicit approval. Dashboard and prediction endpoints are read-only.'],
+  ['A crashed worker must not corrupt history', 'Workers hold renewable leases. Recovery marks the job, run, stage and attempt as failed and never replays them.'],
+  ['No stray processes', 'Each stage attempt runs in its own process group, and the group is killed on timeout, cancellation and normal exit.'],
+  ['History must be comparable', 'Pipeline definitions are immutable versions. Each run stores its commit, branch and dirty state.'],
+];
+
+const model = [
+  ['integration-tests', '0.00', '0.74', 'failing 10 runs straight'],
+  ['unit-tests', '0.00', '0.61', 'fails its first attempt about 30 %, passes on retry'],
+  ['lint', '0.91', '0.47', 'a three-commit regression, fixed, and two one-offs'],
+  ['build, bench, package', '0.67 / 0.12 / 0.05', '0.18', 'never failed'],
+];
+
+const results = [
+  ['pytest, 28 Nov 2026, Linux, Python 3.13', '706 passed, 15 skipped, 1 min 18 s'],
+  ['pytest again for this page, 25 Dec 2026, commit cd83241', '706 passed, 15 skipped, 1 min 11 s'],
+  ['Failure model, chronological holdout of 40 rows', 'ROC AUC 0.84, F1 0.55, against a constant-prior baseline F1 of 0.00'],
+  ['Merged pull requests', '25'],
+  ['Release', 'v0.1.0 on 7 November 2026, with a wheel and SHA256SUMS'],
+  ['CI', 'Ubuntu and macOS: Ruff, mypy, CMake with CTest, pytest, a clean-install smoke test, pip-audit and gitleaks'],
+];
+---
+
+<CaseLayout project={project} sections={sections}>
+  <Section id="problem" number="01" title="Engineering problem">
+    <p>
+      A CI dashboard shows that a build is red. It rarely says which commit turned it red, whether the failing test is broken or merely flaky, or whether a stage has been getting slower for a week. Those answers are in the history, and most tools keep only the latest result.
+    </p>
+    <p>
+      BuildScope runs pipelines on your own machine and keeps every attempt, test result and benchmark sample in a local SQLite database. From that history it answers four questions: which commit broke the build, which tests are flaky rather than broken, which stage got slower and by how much, and which stages are likely to fail next.
+    </p>
+    <Shot file="buildscope-dashboard.webp" number={1} alt="The full BuildScope dashboard for the demo payments-ledger pipeline: a summary of 44 runs, the run matrix, the stage graph, commit timeline, unstable tests, benchmarks and failure risk." caption="The dashboard, captured from the running app with its built-in demo history." />
+  </Section>
+
+  <Section id="constraints" number="02" title="Technical constraints">
+    <dl class="spec">
+      {constraints.map(([term, detail]) => <div><dt>{term}</dt><dd>{detail}</dd></div>)}
+    </dl>
+  </Section>
+
+  <Section id="architecture" number="03" title="System architecture">
+    <p>A single Python package, a FastAPI application and an optional C++20 stage worker. All state lives in one SQLite database. Select a part to see what it is allowed to know.</p>
+    <ArchDiagram title="BuildScope components" parts={parts} links={links} height={390} />
+  </Section>
+
+  <Section id="approach" number="04" title="Implementation approach">
+    <h3 class="first">Pipelines and execution</h3>
+    <ul>
+      <li>Pipelines are YAML lists of stages with dependencies, timeouts, retries, test reports and benchmarks. They are validated as a DAG, with unknown dependencies, self-dependencies and cycles rejected, and given a deterministic stage order.</li>
+      <li>A worker claims a job with one atomic UPDATE, renews its lease on every heartbeat, and completes the job fenced by a claim token. A lost lease cancels the run.</li>
+      <li>On timeout or cancellation the stage’s process group receives SIGTERM, then SIGKILL after 0.4 s. Output is streamed to per-attempt log files and capped.</li>
+    </ul>
+    <h3>History analysis</h3>
+    <ul>
+      <li><strong>Regressions.</strong> A failed run on commit B directly after a passing run on a different commit A, on the same branch and pipeline version, opens the window A to B.</li>
+      <li><strong>Test reliability.</strong> pytest, CTest and GoogleTest XML is parsed per attempt. Tests are classified as retry flaky, same-commit variability, mixed across commits, consistent failure or stable.</li>
+      <li><strong>Benchmarks.</strong> Every timed sample is stored. A revision counts as a slowdown only if its median rose by at least 20 % and by more than three times the combined median absolute deviation.</li>
+    </ul>
+    <h3>Trade-offs</h3>
+    <ul>
+      <li>SQLite in place of a server database keeps the tool to one file and no service, at the cost of one writer at a time. Every transaction takes the write lock up front, so workers wait in line.</li>
+      <li>Scheduling has no aging. Round-robin keeps repositories fair at equal priority, but a steady stream of high-priority work can starve lower priorities. That is documented as a limitation, not hidden.</li>
+      <li>The failure model is a logistic regression, evaluated against a constant-prior baseline on the same holdout. Its scores are shown as uncalibrated rankings beside the model’s own holdout score, so a weak model is visible as one.</li>
+    </ul>
+  </Section>
+
+  <Section id="demonstration" number="05" title="Interactive demonstration" wide>
+    <BuildBench compact />
+  </Section>
+
+  <Section id="challenges" number="06" title="Engineering challenges">
+    <h3 class="first">The model that ranked below chance</h3>
+    <p>
+      The first failure model scored 0.10 ROC AUC on its own holdout, worse than guessing, and contradicted the run matrix beside it: lint scored 0.9 while integration-tests, failing for ten straight runs, scored 0.0.
+    </p>
+    <p>
+      Two causes were found. First, the features tracked time, not failure. Cumulative counts grow with every run and the holdout is the newest 15 % of runs, so every count there lay outside the training range, and stage identity let the model memorise which stage had failed during training. Second, the training window held only one-off flakes, so the model learned that a failure is followed by a pass.
+    </p>
+    <p>
+      The fix removed counts, calendar fields and stage identity and kept a stage’s own track record: its failure, timeout and retry-recovery rates, the share of its last five first attempts that failed, its last result, its test failure rate and the Git worktree state. One helper now builds the feature row for both export and live prediction, so the two cannot drift.
+    </p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Stage scores before and after the change">
+      <table class="data">
+        <caption>Live scores for the demo pipeline, threshold 0.5, from the description of pull request 25. Holdout ROC AUC went from 0.10 to 0.84 while training AUC fell from 0.96 to 0.84.</caption>
+        <thead><tr><th>Stage</th><th class="num">Before</th><th class="num">After</th><th>History</th></tr></thead>
+        <tbody>{model.map(([stage, before, after, history]) => <tr><td class="mono">{stage}</td><td class="num">{before}</td><td class="num hot">{after}</td><td class="muted">{history}</td></tr>)}</tbody>
+      </table>
+    </div>
+    <h3>Loading a model is running code</h3>
+    <p>
+      A scikit-learn model is unpickled when it is loaded. The loader therefore refuses a model directory or file that is a symlink, owned by another user, or writable by group or others, hashes the bytes it is about to unpickle and compares them with the stored metadata.
+    </p>
+  </Section>
+
+  <Section id="validation" number="07" title="Testing and validation">
+    <ul>
+      <li>Dataset and leakage tests check that each training example only sees runs that finished before it was queued.</li>
+      <li>A parity test runs one pipeline on the Python and the C++ backends and requires identical persisted results.</li>
+      <li>A migration test fails if the ORM models and the Alembic migrations drift apart.</li>
+      <li>The dashboard test requires the open regression to rank first and flagged, never-failed stages below the flaky stage and under the threshold, and holdout ROC AUC above 0.75.</li>
+      <li>CI builds a wheel, installs it outside the source tree, starts the server and checks its health, readiness and dashboard routes.</li>
+    </ul>
+    <div class="shots">
+      <Shot file="buildscope-regression.webp" number={2} alt="Commit timeline with a recovered and an open regression window, each from last good to first bad commit." caption="Regression windows, from the last good commit to the first bad one." />
+      <Shot file="buildscope-risk.webp" number={3} alt="Stage failure risk bars with the model’s holdout ROC AUC of 0.84." caption="Failure risk per stage, with the model’s own holdout score beside it." />
+    </div>
+  </Section>
+
+  <Section id="results" number="08" title="Measured results">
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Table of measured results">
+      <table class="data">
+        <thead><tr><th>Measure</th><th>Result</th></tr></thead>
+        <tbody>{results.map(([measure, result]) => <tr><td>{measure}</td><td>{result}</td></tr>)}</tbody>
+      </table>
+    </div>
+    <p class="muted">Tests that need the C++ worker binary skip when it has not been built. CI builds it and requires it.</p>
+  </Section>
+
+  <Section id="contribution" number="09" title="Contribution">
+    <ul>{project.contribution.map((line) => <li>{line}</li>)}</ul>
+  </Section>
+
+  <Section id="limitations" number="10" title="Known limitations">
+    <ul>
+      <li>Stages are not sandboxed. An approved pipeline can do anything your account can.</li>
+      <li>There is no authentication. The port must not be exposed through a proxy or tunnel.</li>
+      <li>If a worker is killed, recovery fails its job but does not stop the stage process it was running.</li>
+      <li>Failure scores are uncalibrated, and models trained on short histories can rank poorly.</li>
+      <li>Low-priority jobs can be starved by a constant stream of high-priority jobs.</li>
+      <li>macOS and Linux only. The numbers on this page come from the tool’s built-in demo history, not from a real team’s builds.</li>
+    </ul>
+  </Section>
+
+  <Section id="source" number="11" title="Source code and documentation">
+    <ul class="doclist">
+      <li><a href={project.repo} rel="noopener">github.com/liltaya/buildscope-ai</a><span class="muted">source, MIT licence</span></li>
+      {project.docs?.map((doc) => <li><a href={doc.href} rel="noopener">{doc.label}</a></li>)}
+    </ul>
+  </Section>
+</CaseLayout>
+
+<style>
+  h3.first {
+    margin-top: 0;
+  }
+
+  .hot {
+    color: var(--cyan);
+  }
+
+  .shots {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(1rem, 2vw, 2rem);
+  }
+
+  .doclist {
+    max-width: none !important;
+    padding: 0 !important;
+    list-style: none;
+    border-top: 1px solid var(--line-strong);
+    columns: 2;
+    column-gap: clamp(2rem, 5vw, 5rem);
+  }
+
+  .doclist li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin: 0 !important;
+    padding-block: 0.8rem;
+    border-bottom: 1px solid var(--line);
+    break-inside: avoid;
+  }
+
+  @media (max-width: 40rem) {
+    .shots,
+    .doclist {
+      grid-template-columns: 1fr;
+      columns: 1;
+    }
+  }
+</style>

@@ -1,0 +1,97 @@
+---
+import CaseLayout from '../../layouts/CaseLayout.astro';
+import Section from '../../components/Section.astro';
+import Shot from '../../components/Shot.astro';
+import { projects, type Project } from '../../content/projects';
+
+export function getStaticPaths() {
+  return projects.filter((project) => !project.flagship).map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const pad = (value: number) => String(value).padStart(2, '0');
+let count = 0;
+const number = () => pad((count += 1));
+---
+
+<CaseLayout project={project} sections={[]}>
+  {
+    project.facts && (
+      <Section id="overview" number={number()} title="What it does and how">
+        <dl class="spec">
+          {project.facts.map((fact) => (
+            <div>
+              <dt>{fact.term}</dt>
+              <dd>{fact.detail}</dd>
+            </div>
+          ))}
+        </dl>
+      </Section>
+    )
+  }
+
+  {
+    project.slug === 'stair-robot' && (
+      <Section id="video" number={number()} title="The real thing, moving">
+        <figure class="figure">
+          <div class="frame">
+            <video src="/assets/video/stair-robot.mp4" poster="/posters/stair-robot-video.jpg" width="1280" height="720" controls muted loop playsinline preload="none" aria-label="The stair-climbing robot moving its front leg linkage in the SFU engineering lab." />
+          </div>
+          <figcaption><span class="label">Fig. 1</span><span>Filmed in the SFU engineering lab, December 2025. The video has no sound.</span></figcaption>
+        </figure>
+      </Section>
+    )
+  }
+
+  {
+    project.shots && (
+      <Section id="evidence" number={number()} title="The real thing, running">
+        <div class="shots">
+          {project.shots.map((shot, index) => <Shot file={shot.file} alt={shot.alt} caption={shot.caption} number={index + 1} />)}
+        </div>
+      </Section>
+    )
+  }
+
+  <Section id="contribution" number={number()} title="Contribution">
+    <ul>{project.contribution.map((line) => <li>{line}</li>)}</ul>
+  </Section>
+
+  {
+    project.limitations && (
+      <Section id="limitations" number={number()} title="Known limitations">
+        <ul>{project.limitations.map((line) => <li>{line}</li>)}</ul>
+      </Section>
+    )
+  }
+
+  {
+    project.docs && (
+      <Section id="source" number={number()} title="Source code and documentation">
+        <ul>
+          {project.docs.map((doc) => (
+            <li><a href={doc.href} rel="noopener">{doc.label}</a></li>
+          ))}
+        </ul>
+      </Section>
+    )
+  }
+</CaseLayout>
+
+<style>
+  .shots {
+    display: grid;
+    gap: var(--s-7);
+  }
+
+  video {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    background: #000;
+  }
+</style>

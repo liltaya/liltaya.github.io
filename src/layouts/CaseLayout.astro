@@ -1,0 +1,239 @@
+---
+import Base from './Base.astro';
+import ModelStage from '../components/ModelStage.astro';
+import { projects, type Project } from '../content/projects';
+import { site } from '../lib/site';
+
+interface Props {
+  project: Project;
+  sections: { id: string; label: string }[];
+}
+
+const { project, sections } = Astro.props;
+const index = projects.findIndex((entry) => entry.slug === project.slug);
+const next = projects[(index + 1) % projects.length] ?? project;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': project.repo ? 'SoftwareSourceCode' : 'CreativeWork',
+  name: project.name,
+  description: project.line,
+  url: `${site.url}/work/${project.slug}/`,
+  author: { '@type': 'Person', name: site.name, url: site.url },
+  ...(project.repo ? { codeRepository: project.repo, programmingLanguage: project.stack } : {}),
+};
+---
+
+<Base title={project.name} description={project.summary.slice(0, 155).replace(/\s+\S*$/, '') + '…'} image={`/og/${project.slug}.png`} type="article" jsonLd={jsonLd}>
+  <article>
+    <header class="wrap case-head">
+      <div class="case-copy">
+        <a class="back label" href="/work/"><span aria-hidden="true">←</span> All work</a>
+        <span class="label"><b>{project.kind}</b> · {project.period} · {project.team}</span>
+        <h1>{project.name}</h1>
+        <p class="lede">{project.summary}</p>
+        <div class="row">
+          {project.demo && <a class="btn primary" href={project.demo.href}>{project.demo.label} <span class="arrow" aria-hidden="true">→</span></a>}
+          {project.repo && <a class={project.demo ? 'btn' : 'btn primary'} href={project.repo} rel="noopener">View the code on GitHub</a>}
+        </div>
+      </div>
+      <div class="case-stage">
+        <ModelStage
+          poster={project.model}
+          eager
+          alt={`Model of ${project.name}. ${project.modelNote}`}
+          options={{ motion: 'orbit', turntable: true, models: [{ key: project.model }], distance: 13.5, pitch: 0.3, yaw: -0.6, target: [0, 1.45, 0] }}
+        />
+        <p class="stage-note">{project.modelNote}</p>
+      </div>
+      <dl class="case-facts">
+        <div><dt class="label">Built with</dt><dd>{project.stack.join(', ')}</dd></div>
+        {project.metrics.slice(0, 3).map((metric) => <div><dt class="label">{metric.label}</dt><dd class="num big">{metric.value}</dd></div>)}
+        {project.evidence && <div class="evidence"><dt class="label">{project.evidence.when}</dt><dd>{project.evidence.what}</dd></div>}
+      </dl>
+    </header>
+
+    {
+      sections.length > 3 && (
+        <nav class="toc no-print" aria-label="Sections of this case study">
+          <div class="wrap">
+            <ol>
+              {sections.map((section, position) => (
+                <li>
+                  <a href={`#${section.id}`}>
+                    <span class="num">{String(position + 1).padStart(2, '0')}</span> {section.label}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </nav>
+      )
+    }
+
+    <div class="wrap case-body">
+      <slot />
+    </div>
+
+    <nav class="wrap next" aria-label="Next project">
+      <a href={`/work/${next.slug}/`}>
+        <span class="label">Next project</span>
+        <span class="next-name">{next.name} <span aria-hidden="true">→</span></span>
+        <span class="muted">{next.line}</span>
+      </a>
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .case-head {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(1rem, 2vw, 2rem);
+    padding-top: var(--s-7);
+  }
+
+  .case-copy {
+    grid-column: 1 / span 6;
+    display: grid;
+    gap: var(--s-5);
+    align-content: center;
+    justify-items: start;
+    padding-bottom: var(--s-7);
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    min-height: 2.75rem;
+    text-decoration: none;
+  }
+
+  .back:hover {
+    color: var(--cyan);
+  }
+
+  .case-copy .lede {
+    color: var(--muted);
+    max-width: 48ch;
+    font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  }
+
+  .case-stage {
+    grid-column: 7 / -1;
+    align-self: center;
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .stage-note {
+    font-size: var(--t-small);
+    color: var(--muted);
+    max-width: 52ch;
+  }
+
+  .case-facts {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1.6fr repeat(3, 1fr) 1.6fr;
+    column-gap: clamp(1rem, 2vw, 2rem);
+    margin-top: var(--s-6);
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .case-facts > div {
+    padding-block: var(--s-4) var(--s-5);
+  }
+
+  .case-facts dd {
+    margin-top: 0.4rem;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .case-facts .big {
+    font-size: 1.75rem;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--cyan);
+  }
+
+  .toc {
+    position: sticky;
+    top: var(--nav-h);
+    z-index: 20;
+    background: rgb(8 9 11 / 0.92);
+    border-block: 1px solid var(--line);
+    backdrop-filter: blur(10px);
+  }
+
+  .toc ol {
+    display: flex;
+    gap: var(--s-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .toc a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    min-height: 2.75rem;
+    font-size: var(--t-small);
+    color: var(--muted);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .toc a:hover {
+    color: var(--text);
+  }
+
+  .toc .num {
+    font-size: var(--t-micro);
+    color: var(--cyan);
+  }
+
+  .case-body > :global(section:first-child) {
+    border-top: 0;
+  }
+
+  .next {
+    padding-block: var(--s-8) var(--s-9);
+    border-top: 1px solid var(--line);
+  }
+
+  .next a {
+    display: grid;
+    gap: var(--s-2);
+    text-decoration: none;
+  }
+
+  .next-name {
+    font-size: var(--t-h2);
+    font-weight: 560;
+    font-stretch: 92%;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+  }
+
+  @media (max-width: 62rem) {
+    .case-facts {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 54rem) {
+    .case-copy,
+    .case-stage {
+      grid-column: 1 / -1;
+    }
+
+    .case-copy {
+      padding-bottom: var(--s-5);
+    }
+  }
+</style>
