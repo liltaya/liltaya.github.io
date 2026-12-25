@@ -2,12 +2,12 @@
 
 Source for my portfolio: **[liltaya.github.io](https://liltaya.github.io)**
 
-A static site built with Astro. Every page is plain HTML first. The 3D models, drawn in code with three.js, load afterwards on desktops and on request on phones. The Engineering Lab replays data that the projects themselves produced, and every demonstration says whether it is live, simplified, recorded or illustrative.
+A static site built with Astro. Every page is plain HTML first. The home page opens on one pinned screen: scrolling, or the rail of project names, turns a 3D carousel of the project models, drawn in code with three.js, from one project to the next. The 3D loads afterwards on desktops and on request on phones. The Engineering Lab replays data that the projects themselves produced, and every demonstration says whether it is live, simplified, recorded or illustrative.
 
 | Page | What it is |
 |---|---|
-| `/` | Hero with the 3D scene, selected work, the lab preview, approach and path |
-| `/work/` and `/work/<project>/` | Six case studies; FORGE and BuildScope in full |
+| `/` | The pinned showcase of all seven projects, the lab preview, approach and path |
+| `/work/` and `/work/<project>/` | Seven case studies; FORGE and BuildScope in full, AERO as work in progress |
 | `/lab/` | Three interactive benches and the link to the live FORGE engine |
 | `/recruiter/` | Education, skills, projects, experience and contact on one printable page |
 | `/notes/` | Engineering Notes and the working documents kept beside each project |
@@ -45,8 +45,9 @@ src/content/projects.ts     every project fact, in one typed file
 src/content/notes/          Engineering Notes in Markdown; drafts are never built
 src/data/                   recorded datasets: FORGE experiment 001, BuildScope demo history
 src/lib/                    pump model, chart helpers, site facts
-src/scene/models.js         the six project models (geometry unchanged from the first site)
-src/scene/stage.ts          the WebGL stage: demand rendering, adaptive resolution, disposal
+src/scene/models.js         the project models, drawn in code
+src/scene/showcase.ts       the home page carousel: every model on one ring, driven by the scroll
+src/scene/stage.ts          the single-model stage on case studies
 src/components/             benches, architecture diagram, model stage, figures, equations
 src/pages/                  routes
 src/styles/tokens.css       colours, type scale, spacing
@@ -67,6 +68,6 @@ docs/                       audit, architecture, review, performance, deployment
 
 Deployment is described in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-Fonts: Instrument Sans and JetBrains Mono, both under the SIL Open Font License 1.1, installed from Fontsource.
+Fonts: Instrument Serif, Instrument Sans and JetBrains Mono, all under the SIL Open Font License 1.1, installed from Fontsource.
 
 Taisiia (Taya) Mamenko, Engineering Science, Simon Fraser University

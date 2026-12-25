@@ -12,46 +12,44 @@ These are laboratory results under those conditions. They are not field data, an
 
 ## Results
 
+Version 3, the pinned showcase.
+
 | Page | Form | Performance | Accessibility | Best practices | SEO | LCP | TBT | CLS | Transferred |
 |---|---|---|---|---|---|---|---|---|---|
-| `/` | mobile | 100 | 100 | 100 | 100 | 1.88 s | 0 ms | 0 | 261 kB |
-| `/` | desktop | 98 | 100 | 100 | 100 | 0.42 s | 126 ms | 0 | 403 kB |
-| `/work/forge/` | mobile | 100 | 100 | 100 | 100 | 1.05 s | 0 ms | 0 | 259 kB |
-| `/work/forge/` | desktop | 100 | 100 | 100 | 100 | 0.41 s | 3 ms | 0 | 425 kB |
-| `/work/buildscope/` | mobile | 100 | 100 | 100 | 100 | 1.51 s | 23 ms | 0 | 194 kB |
-| `/work/buildscope/` | desktop | 100 | 100 | 100 | 100 | 0.39 s | 0 ms | 0 | 365 kB |
-| `/lab/` | mobile | 100 | 100 | 100 | 100 | 1.06 s | 0 ms | 0 | 145 kB |
-| `/lab/` | desktop | 100 | 100 | 100 | 100 | 0.28 s | 0 ms | 0 | 145 kB |
-| `/recruiter/` | mobile | 100 | 100 | 100 | 100 | 0.90 s | 0 ms | 0 | 108 kB |
-| `/recruiter/` | desktop | 100 | 100 | 100 | 100 | 0.24 s | 0 ms | 0 | 108 kB |
+| `/` | mobile | 100 | 100 | 100 | 100 | 1.20 s | 27 ms | 0 | 309 kB |
+| `/` | desktop | 89 | 100 | 100 | 100 | 0.37 s | 269 ms | 0.001 | 612 kB |
+| `/work/forge/` | mobile | 100 | 100 | 100 | 100 | 1.21 s | 2 ms | 0 | 286 kB |
+| `/work/forge/` | desktop | 100 | 100 | 100 | 100 | 0.44 s | 1 ms | 0 | 452 kB |
+| `/work/aero/` | mobile | 100 | 100 | 100 | 100 | 1.28 s | 0 ms | 0.001 | 200 kB |
+| `/work/aero/` | desktop | 100 | 100 | 100 | 100 | 0.30 s | 0 ms | 0 | 359 kB |
+| `/lab/` | mobile | 100 | 100 | 100 | 100 | 1.11 s | 0 ms | 0 | 169 kB |
+| `/lab/` | desktop | 100 | 100 | 100 | 100 | 0.29 s | 0 ms | 0 | 169 kB |
+| `/recruiter/` | mobile | 100 | 100 | 100 | 100 | 0.91 s | 0 ms | 0 | 133 kB |
+| `/recruiter/` | desktop | 100 | 100 | 100 | 100 | 0.25 s | 0 ms | 0 | 133 kB |
 
 The raw output is in `docs/performance/lighthouse.json`. Interaction to Next Paint is a field metric and was not measured.
 
-Desktop pages transfer more than mobile ones because the desktop loads the 3D chunk by itself and the phone does not.
+**The desktop home page is below the 95 target in this environment.** Across three runs of the final build it scored 79, 89 and 92, with 220 to 500 ms of blocking time. All of it is the carousel starting up on a software renderer: seven models, their shaders and the first frames. The phone result is 100 because a phone shows still images until 3D is asked for. A machine with a graphics card should do much better, but that has not been measured.
 
-## Against the previous site
+## Against the first site
 
-Measured the same way on the same machine, from a local copy of `main` (`docs/performance/baseline-lighthouse.json`):
-
-| Home page | Before | After |
+| Home page | First site | Version 3 |
 |---|---|---|
 | Mobile performance | 69 | 100 |
-| Mobile total blocking time | 1,852 ms | 0 ms |
-| Mobile transfer | 2,257 kB | 261 kB |
-| Desktop performance | 93 | 98 |
+| Mobile total blocking time | 1,852 ms | 27 ms |
+| Mobile transfer | 2,257 kB | 309 kB |
+| Desktop performance | 93 | 79 to 92 |
 | Script needed before content is usable | 589 kB | none |
 
-## The 3D view
+## The 3D views
 
 | Measure | Result | How |
 |---|---|---|
-| 3D chunk | 569 kB, 144 kB compressed | `ls dist/_astro/stage.*.js`, gzip |
-| When it is fetched | Desktop: when the stage is near the viewport and the browser is idle. Phone: on request. | `tests/e2e/stage.spec.ts` |
-| Home scene, software rendering | 23 ms per frame after the pixel ratio adapted from 1.0 to 0.6 | `node scripts/frames.mjs`, 1350 x 940 |
-| FORGE model, software rendering | 17 ms per frame at pixel ratio 0.8 | the same |
-| Home scene before adaptive resolution could go below 1.0 | 47 ms per frame | the same, earlier build |
-
-The first Lighthouse run of the finished home page scored 70 on desktop with 2,066 ms of blocking time, all of it shader compilation and software-rendered frames. Compiling shaders with `compileAsync` and letting the pixel ratio fall below 1 on slow machines brought it to the figures above. On hardware with a GPU those costs should be much smaller, but that has not been measured.
+| 3D chunk | 571 kB, about 145 kB compressed, plus 2 kB for the carousel | `ls dist/_astro`, gzip |
+| When it is fetched | Desktop: when the browser is idle after load. Phone: on request. | `tests/e2e/stage.spec.ts` |
+| Home overview, seven models, software rendering | 36 ms per frame at pixel ratio 0.6 | `node scripts/frames.mjs`, 1350 x 940 |
+| One project in front, software rendering | 31 ms per frame at pixel ratio 0.6 | the same |
+| Case-study model, software rendering | 17 ms per frame at pixel ratio 0.8 | the same |
 
 ## What keeps it fast
 

@@ -8,7 +8,7 @@
 
 html {
   color-scheme: dark;
-  background: var(--obsidian);
+  background: #080d2b;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-top: calc(var(--nav-h) + 1.5rem);
@@ -58,25 +58,30 @@ h1,
 h2,
 h3,
 h4 {
-  font-weight: 560;
-  line-height: 1.04;
-  letter-spacing: -0.022em;
+  font-family: var(--serif);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
 h1 {
   font-size: var(--t-h1);
-  font-stretch: 88%;
 }
 
 h2 {
   font-size: var(--t-h2);
-  font-stretch: 92%;
 }
 
 h3 {
   font-size: var(--t-h3);
-  line-height: 1.2;
+  line-height: 1.14;
+  letter-spacing: -0.008em;
+}
+
+.serif {
+  font-family: var(--serif);
+  font-weight: 400;
   letter-spacing: -0.012em;
 }
 
@@ -117,12 +122,12 @@ a:hover {
 :focus-visible {
   outline: 2px solid var(--cyan);
   outline-offset: 3px;
-  border-radius: 1px;
+  border-radius: 4px;
 }
 
 ::selection {
-  background: var(--cyan);
-  color: var(--obsidian);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 button,
@@ -170,11 +175,11 @@ pre,
 
 .label {
   display: block;
-  font-family: var(--mono);
-  font-size: var(--t-micro);
-  font-weight: 500;
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  font-weight: 550;
   line-height: 1.4;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -220,40 +225,42 @@ pre,
   color: var(--muted);
 }
 
-/* Buttons: square corners, one filled style and one outlined. */
+/* Buttons: pills. The filled one is the only place the coral accent is used large. */
 
 .btn {
   display: inline-flex;
   align-items: center;
   gap: 0.6em;
-  min-height: 2.875rem;
-  padding: 0.7rem 1.15rem;
+  min-height: 3rem;
+  padding: 0.7rem 1.4rem;
   border: 1px solid var(--line-strong);
-  border-radius: 2px;
-  background: transparent;
+  border-radius: 999px;
+  background: var(--glass);
   color: var(--text);
-  font-family: var(--mono);
-  font-size: var(--t-small);
-  font-weight: 500;
-  letter-spacing: 0.02em;
+  font-family: var(--sans);
+  font-size: 0.9375rem;
+  font-weight: 520;
   line-height: 1.2;
   text-decoration: none;
   cursor: pointer;
+  backdrop-filter: blur(10px);
   transition:
-    background 0.15s var(--ease),
-    border-color 0.15s var(--ease),
-    color 0.15s var(--ease);
+    background 0.2s var(--ease),
+    border-color 0.2s var(--ease),
+    color 0.2s var(--ease),
+    transform 0.2s var(--ease);
 }
 
 .btn:hover {
-  border-color: var(--cyan);
-  color: var(--cyan);
+  border-color: var(--text);
+  color: var(--text);
+  transform: translateY(-1px);
 }
 
 .btn.primary {
-  background: var(--cyan);
-  border-color: var(--cyan);
-  color: var(--obsidian);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
 }
 
 .btn.primary:hover {
@@ -302,9 +309,9 @@ pre,
 
 .spec dt {
   padding-right: var(--s-4);
-  font-family: var(--mono);
-  font-size: var(--t-micro);
-  letter-spacing: 0.09em;
+  font-size: 0.75rem;
+  font-weight: 550;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
   padding-top: 1.02rem;
@@ -366,10 +373,9 @@ table.data td:last-child {
 }
 
 table.data thead th {
-  font-family: var(--mono);
-  font-size: var(--t-micro);
-  font-weight: 500;
-  letter-spacing: 0.09em;
+  font-size: 0.75rem;
+  font-weight: 550;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
   white-space: nowrap;
@@ -388,7 +394,9 @@ table.data th.num {
 
 .figure .frame {
   border: 1px solid var(--line);
+  border-radius: var(--r-s);
   background: var(--graphite);
+  overflow: hidden;
 }
 
 .figure img {
@@ -429,11 +437,12 @@ table.data th.num {
   top: 0.5rem;
   left: 0.5rem;
   z-index: 100;
-  padding: 0.7rem 1rem;
-  background: var(--cyan);
-  color: var(--obsidian);
-  font-family: var(--mono);
+  padding: 0.7rem 1.1rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
   font-size: var(--t-small);
+  font-weight: 550;
   text-decoration: none;
   transform: translateY(-200%);
 }
@@ -459,7 +468,8 @@ table.data th.num {
 
 @media print {
   html,
-  body {
+  body,
+  .light {
     background: #fff;
     color: #000;
   }

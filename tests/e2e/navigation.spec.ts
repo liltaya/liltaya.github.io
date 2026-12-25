@@ -36,10 +36,10 @@ test('primary navigation reaches every section', async ({ page }) => {
 
 test('the hero carries the name, the headline, both calls to action and verified links', async ({ page }) => {
   await page.goto('/');
-  const hero = page.locator('.hero');
+  const hero = page.locator('.xp-hero');
   await expect(hero.getByRole('heading', { level: 1 })).toContainText('Taisiia Mamenko');
   await expect(hero.getByRole('heading', { level: 1 })).toContainText('Engineering beyond the screen.');
-  await expect(hero.getByRole('link', { name: /View selected work/ })).toHaveAttribute('href', '#work');
+  await expect(hero.getByRole('link', { name: /View selected work/ })).toHaveAttribute('href', '#show-forge');
   await expect(hero.getByRole('link', { name: /Download résumé/ })).toHaveAttribute('href', '/Taisiia_Mamenko_Resume.pdf');
   await expect(hero.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/liltaya');
   await expect(hero.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', /linkedin\.com\/in\/taya-mamenko/);

@@ -201,9 +201,10 @@ const readouts = [
   .bench {
     display: grid;
     gap: var(--s-5);
-    padding: clamp(1rem, 2.4vw, 2rem);
-    border: 1px solid var(--line);
-    background: var(--obsidian);
+    padding: clamp(1.1rem, 2.6vw, 2.25rem);
+    border-radius: var(--r);
+    box-shadow: 0 0 0 1px var(--line);
+    background: var(--graphite);
   }
 
   .bench-head {
@@ -240,7 +241,8 @@ const readouts = [
     width: 100%;
     height: auto;
     border: 1px solid var(--line);
-    background: var(--graphite);
+    border-radius: var(--r-s);
+    background: var(--obsidian);
   }
 
   .plot text {
@@ -276,12 +278,12 @@ const readouts = [
   }
 
   .catalogue rect {
-    fill: var(--graphite);
+    fill: var(--obsidian);
     stroke: var(--muted);
   }
 
   .point circle {
-    fill: var(--obsidian);
+    fill: var(--graphite);
     stroke: var(--cyan);
     stroke-width: 2;
   }

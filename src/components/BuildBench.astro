@@ -318,9 +318,10 @@ const slow = points.findIndex((point) => point.slowdown);
   .bench {
     display: grid;
     gap: var(--s-5);
-    padding: clamp(1rem, 2.4vw, 2rem);
-    border: 1px solid var(--line);
-    background: var(--obsidian);
+    padding: clamp(1.1rem, 2.6vw, 2.25rem);
+    border-radius: var(--r);
+    box-shadow: 0 0 0 1px var(--line);
+    background: var(--graphite);
   }
 
   .bench-head {
@@ -363,7 +364,7 @@ const slow = points.findIndex((point) => point.slowdown);
     position: sticky;
     left: 0;
     z-index: 1;
-    background: var(--obsidian);
+    background: var(--graphite);
     display: grid;
     grid-auto-rows: var(--cell);
     gap: 3px;
@@ -518,7 +519,7 @@ const slow = points.findIndex((point) => point.slowdown);
   .track {
     position: relative;
     height: 0.9rem;
-    background: var(--graphite);
+    background: var(--obsidian);
   }
 
   .bar {
@@ -651,7 +652,7 @@ const slow = points.findIndex((point) => point.slowdown);
   .meter {
     position: relative;
     height: 0.5rem;
-    background: var(--graphite);
+    background: var(--obsidian);
   }
 
   .meter::after {

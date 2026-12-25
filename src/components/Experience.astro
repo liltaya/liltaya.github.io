@@ -1,0 +1,734 @@
+---
+// The top of the home page: one pinned screen that the scroll moves through.
+//
+// Without JavaScript, or with reduced motion, every panel below is an ordinary
+// full-height section, one after another. With both, the panels share one pinned stage,
+// a 3D carousel of the project models turns behind them, and the rail at the bottom
+// reaches any project in one step.
+import { projects } from '../content/projects';
+import { demoKinds, site } from '../lib/site';
+
+const heroTone = ['#070b26', '#2f47d8', '#ff6a3d'];
+const total = String(projects.length).padStart(2, '0');
+---
+
+<section class="xp" id="work" data-xp style={`--count:${projects.length}`} aria-label="Introduction and projects">
+  <div class="xp-stage" data-stage-frame style={`--deep:${heroTone[0]};--mid:${heroTone[1]};--glow:${heroTone[2]};--lens:2.7;--pale:52%`}>
+    <div class="xp-bg" aria-hidden="true"></div>
+    <div class="xp-lens" aria-hidden="true"></div>
+    <canvas class="xp-canvas" aria-hidden="true"></canvas>
+
+    <div class="xp-panel xp-hero" data-panel="hero" data-deep={heroTone[0]} data-mid={heroTone[1]} data-glow={heroTone[2]} style={`--deep:${heroTone[0]};--mid:${heroTone[1]};--glow:${heroTone[2]}`}>
+      <img class="xp-poster overview" src="/posters/overview.webp" srcset="/posters/overview-800.webp 800w, /posters/overview.webp 1600w" sizes="100vw" width="1600" height="1000" alt="" fetchpriority="high" decoding="async" />
+      <div class="hero-copy">
+        <h1>
+          <span class="label eyebrow">{site.name} · Engineering Science, SFU</span>
+          <span class="headline">Engineering beyond the screen.</span>
+        </h1>
+        <p class="sub">{site.positioning}</p>
+        <div class="row">
+          <a class="btn primary" href={`#show-${projects[0]?.slug}`}>View selected work <span class="arrow" aria-hidden="true">↓</span></a>
+          <a class="btn" href={site.resume}>Download résumé</a>
+          <a class="btn quiet" href={site.github} rel="noopener">GitHub</a>
+          <a class="btn quiet" href={site.linkedin} rel="noopener">LinkedIn</a>
+        </div>
+      </div>
+    </div>
+
+    {
+      projects.map((project, index) => (
+        <article
+          class="xp-panel xp-project"
+          id={`show-${project.slug}`}
+          data-panel={index}
+          data-model={project.model}
+          data-deep={project.tone[0]}
+          data-mid={project.tone[1]}
+          data-glow={project.tone[2]}
+          style={`--deep:${project.tone[0]};--mid:${project.tone[1]};--glow:${project.tone[2]}`}
+        >
+          <img class="xp-poster" src={`/posters/${project.model}.webp`} srcset={`/posters/${project.model}-800.webp 800w, /posters/${project.model}.webp 1600w`} sizes="(max-width: 46rem) 100vw, 60vw" width="1600" height="1000" alt={`Model of ${project.name}. ${project.modelNote}`} loading="lazy" decoding="async" />
+          <div class="copy">
+            <p class="label kind">
+              <i class="dot" aria-hidden="true" />
+              <span class="num">{String(index + 1).padStart(2, '0')} / {total}</span> · {project.kind}
+            </p>
+            <h2 class:list={{ long: project.name.length > 11 }}>{project.name}</h2>
+            <p class="line">{project.line}</p>
+            <div class="row">
+              <a class="btn primary" href={`/work/${project.slug}/`}>
+                Case study <span class="arrow" aria-hidden="true">→</span>
+              </a>
+              {project.demo && (
+                <a class="btn" href={project.demo.href}>
+                  Run it live
+                </a>
+              )}
+            </div>
+          </div>
+          <dl class="glance">
+            {project.glance.map((fact) => (
+              <div>
+                <dt>{fact.label}</dt>
+                <dd>{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </article>
+      ))
+    }
+
+    <nav class="xp-rail no-print" aria-label="Projects" data-rail>
+      {
+        projects.map((project, index) => (
+          <a href={`#show-${project.slug}`} data-go={index} aria-label={`${project.name}: ${project.line}`}>
+            {project.name}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="xp-tools no-print">
+      <span class="label badge" title={demoKinds.illustration.note}>{demoKinds.illustration.label}</span>
+      <button type="button" class="tool" data-load hidden>Load 3D</button>
+      <button type="button" class="tool" data-pause aria-pressed="false" hidden>Pause motion</button>
+    </div>
+    <a class="xp-cue no-print" href={`#show-${projects[0]?.slug}`} aria-label="Go to the first project"><span aria-hidden="true">↓</span></a>
+  </div>
+</section>
+
+<script>
+  import type { ShowcaseHandle } from '../scene/showcase';
+  import type { ModelKey } from '../scene/models.js';
+
+  const root = document.querySelector<HTMLElement>('[data-xp]');
+  const frame = root?.querySelector<HTMLElement>('[data-stage-frame]');
+  const canvas = root?.querySelector('canvas');
+
+  if (root && frame && canvas) {
+    const hero = root.querySelector<HTMLElement>('[data-panel="hero"]');
+    const panels = [...root.querySelectorAll<HTMLElement>('.xp-project')];
+    const links = [...root.querySelectorAll<HTMLAnchorElement>('[data-go]')];
+    const rail = root.querySelector<HTMLElement>('[data-rail]');
+    const loadButton = root.querySelector<HTMLButtonElement>('[data-load]');
+    const pauseButton = root.querySelector<HTMLButtonElement>('[data-pause]');
+    const count = panels.length;
+    const params = new URLSearchParams(location.search);
+    const capture = params.has('capture');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const pinned = !reduced.matches;
+
+    const clamp = (value: number, low: number, high: number): number => Math.min(high, Math.max(low, value));
+    const smooth = (x: number): number => x * x * (3 - 2 * x);
+    const channels = (hex: string): [number, number, number] => {
+      const value = parseInt(hex.slice(1), 16);
+      return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+    };
+    const blend = (from: string, to: string, t: number): string => {
+      const a = channels(from);
+      const b = channels(to);
+      const part = (i: 0 | 1 | 2): string => Math.round(a[i] + (b[i] - a[i]) * t).toString(16).padStart(2, '0');
+      return `#${part(0)}${part(1)}${part(2)}`;
+    };
+    type Tone = [string, string, string];
+    const toneOf = (element: HTMLElement | null): Tone => [element?.dataset.deep ?? '#070b26', element?.dataset.mid ?? '#2f47d8', element?.dataset.glow ?? '#ff6a3d'];
+    const heroTone = toneOf(hero);
+    const tones = panels.map(toneOf);
+
+    let handle: ShowcaseHandle | null = null;
+    let top = 0;
+    let screen = 1;
+    let queued = false;
+
+    const measure = (): void => {
+      top = root.getBoundingClientRect().top + window.scrollY;
+      screen = frame.clientHeight || window.innerHeight;
+    };
+
+    const update = (): void => {
+      queued = false;
+      if (!pinned) return;
+      const progress = clamp((window.scrollY - top) / screen, 0, count);
+      const descent = smooth(clamp(progress / 0.92, 0, 1));
+      const along = clamp(progress - 1, 0, count - 1);
+      const base = Math.floor(along);
+      // Hold on each project, then turn to the next one in the middle of the step.
+      const position = base + smooth(clamp((along - base - 0.26) / 0.48, 0, 1));
+      const active = Math.round(position);
+
+      if (hero) {
+        const fade = 1 - smooth(clamp((progress - 0.06) / 0.4, 0, 1));
+        hero.style.opacity = fade.toFixed(3);
+        hero.style.visibility = fade < 0.02 ? 'hidden' : 'visible';
+        hero.style.setProperty('--rise', `${(-progress * 9).toFixed(2)}svh`);
+      }
+
+      const arrive = smooth(clamp((progress - 0.6) / 0.34, 0, 1));
+      panels.forEach((panel, index) => {
+        const opacity = (1 - clamp(Math.abs(position - index) * 2.5, 0, 1)) * arrive;
+        panel.style.opacity = opacity.toFixed(3);
+        panel.style.visibility = opacity < 0.02 ? 'hidden' : 'visible';
+        panel.style.setProperty('--slide', `${((index - position) * 4).toFixed(2)}rem`);
+      });
+
+      const next = Math.min(count - 1, base + 1);
+      const here = tones[base] ?? heroTone;
+      const there = tones[next] ?? here;
+      const share = position - base;
+      const tone = [0, 1, 2].map((i) => blend(heroTone[i as 0 | 1 | 2], blend(here[i as 0 | 1 | 2], there[i as 0 | 1 | 2], share), descent)) as Tone;
+      frame.style.setProperty('--deep', tone[0]);
+      frame.style.setProperty('--mid', tone[1]);
+      frame.style.setProperty('--glow', tone[2]);
+      frame.style.setProperty('--lens', (2.7 - 1.7 * descent).toFixed(3));
+      frame.style.setProperty('--pale', `${(52 - 40 * descent).toFixed(1)}%`);
+      frame.style.setProperty('--arrive', arrive.toFixed(3));
+      frame.dataset.phase = progress < 0.5 ? 'hero' : 'projects';
+
+      links.forEach((link, index) => {
+        if (index === active && arrive > 0.5) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      });
+      handle?.set(descent, position, tone[1]);
+    };
+
+    const schedule = (): void => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    };
+
+    const go = (index: number, instant = false): void => {
+      if (!pinned) {
+        panels[index]?.scrollIntoView({ behavior: instant ? 'auto' : 'smooth' });
+        return;
+      }
+      measure();
+      window.scrollTo({ top: top + (index + 1) * screen, behavior: instant ? 'auto' : 'smooth' });
+    };
+
+    if (pinned) {
+      root.classList.add('on');
+      measure();
+      update();
+      window.addEventListener('scroll', schedule, { passive: true });
+      window.addEventListener('resize', () => {
+        measure();
+        schedule();
+      });
+      new ResizeObserver(() => {
+        measure();
+        schedule();
+      }).observe(frame);
+    }
+
+    // Every link to a project's screen, from the hero, the rail or elsewhere, moves the scroll.
+    const indexOf = (hash: string): number => panels.findIndex((panel) => `#${panel.id}` === hash);
+    document.addEventListener('click', (event) => {
+      const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href^="#show-"]');
+      if (!link) return;
+      const index = indexOf(link.hash);
+      if (index < 0) return;
+      event.preventDefault();
+      go(index);
+    });
+    links.forEach((link, index) => {
+      link.addEventListener('keydown', (event) => {
+        const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+        if (!step) return;
+        event.preventDefault();
+        const target = clamp(index + step, 0, count - 1);
+        links[target]?.focus();
+        go(target);
+      });
+    });
+    if (pinned && indexOf(location.hash) >= 0) go(indexOf(location.hash), true);
+    if (pinned && params.has('at')) window.scrollTo({ top: top + Number(params.get('at')) * screen });
+
+    // The 3D carousel: by itself on capable desktops, on request elsewhere.
+    interface NetworkInformation {
+      saveData?: boolean;
+    }
+    const nav = navigator as Navigator & { connection?: NetworkInformation; deviceMemory?: number };
+    const constrained = matchMedia('(max-width: 46rem)').matches || nav.connection?.saveData === true || (nav.deviceMemory ?? 8) < 4;
+    let started = false;
+
+    const start = async (): Promise<void> => {
+      if (started) return;
+      started = true;
+      if (loadButton) loadButton.hidden = true;
+      try {
+        const probe = document.createElement('canvas');
+        if (!(probe.getContext('webgl2') ?? probe.getContext('webgl'))) throw new Error('WebGL is not available');
+        const { mountShowcase } = await import('../scene/showcase');
+        const keys = panels.map((panel) => panel.dataset.model as ModelKey);
+        const freeze = capture ? Number(params.get('capture')) || 2.2 : undefined;
+        const mounted = mountShowcase(canvas, frame, keys, freeze);
+        handle = mounted;
+        update();
+        if (pauseButton && !capture) {
+          pauseButton.hidden = false;
+          pauseButton.addEventListener('click', () => {
+            const paused = pauseButton.getAttribute('aria-pressed') !== 'true';
+            pauseButton.setAttribute('aria-pressed', String(paused));
+            pauseButton.textContent = paused ? 'Resume motion' : 'Pause motion';
+            mounted.setPaused(paused);
+          });
+        }
+        addEventListener('pagehide', () => mounted.dispose());
+      } catch (error) {
+        console.warn('3D view unavailable, keeping the still images.', error);
+        frame.dataset.state = 'static';
+      }
+    };
+
+    if (!pinned || params.get('3d') === 'off') {
+      frame.dataset.state = 'static';
+    } else if (constrained && !capture) {
+      if (loadButton) {
+        loadButton.hidden = false;
+        loadButton.addEventListener('click', () => void start(), { once: true });
+      }
+    } else if ('requestIdleCallback' in window && !capture) {
+      requestIdleCallback(() => void start(), { timeout: 1800 });
+    } else {
+      void start();
+    }
+    void rail;
+  }
+</script>
+
+<style>
+  .xp {
+    position: relative;
+    color: #f6f3ec;
+    --text: #f6f3ec;
+    --muted: #c6cdec;
+    --line: rgb(246 243 236 / 0.2);
+    --line-strong: rgb(246 243 236 / 0.4);
+    --glass: rgb(246 243 236 / 0.1);
+  }
+
+  .xp-bg,
+  .xp-panel {
+    background:
+      radial-gradient(46% 34% at 50% 74%, color-mix(in srgb, var(--glow) 34%, transparent), transparent 100%),
+      linear-gradient(180deg, var(--deep) 0%, var(--mid) 62%, color-mix(in srgb, var(--mid), #e9eeff var(--pale, 14%)) 100%);
+  }
+
+  .xp-bg,
+  .xp-lens,
+  .xp-canvas,
+  .xp-rail,
+  .xp-tools,
+  .xp-cue {
+    display: none;
+  }
+
+  /* Stacked form: used without JavaScript and with reduced motion. */
+
+  .xp-panel {
+    position: relative;
+    display: grid;
+    min-height: 100svh;
+    padding: calc(var(--nav-h) + 2rem) var(--gutter) 3rem;
+    overflow: hidden;
+  }
+
+  .xp-poster {
+    width: min(100%, 46rem);
+    height: auto;
+    margin-inline: auto;
+  }
+
+  .xp-hero {
+    align-content: start;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .xp-hero .xp-poster {
+    order: 2;
+    width: min(100%, 60rem);
+    margin-top: auto;
+  }
+
+  .hero-copy {
+    display: grid;
+    justify-items: center;
+    gap: var(--s-4);
+    max-width: 62rem;
+    padding-top: clamp(0.5rem, 4svh, 3.5rem);
+  }
+
+  .eyebrow {
+    margin-bottom: var(--s-4);
+    color: var(--text);
+    opacity: 0.85;
+  }
+
+  .headline {
+    display: block;
+    font-size: clamp(3.1rem, 1.2rem + 6.6vw, 7rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    max-width: 14ch;
+    margin-inline: auto;
+  }
+
+  .sub {
+    max-width: 46ch;
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+    line-height: 1.4;
+    color: var(--text);
+    opacity: 0.86;
+  }
+
+  .hero-copy .row {
+    justify-content: center;
+  }
+
+  .btn.quiet {
+    background: none;
+    border-color: transparent;
+    padding-inline: 0.9rem;
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 0.25em;
+  }
+
+  .xp-project {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 15rem);
+    grid-template-rows: 1fr auto;
+    gap: var(--s-5) var(--s-7);
+    max-width: none;
+  }
+
+  .xp-project .xp-poster {
+    grid-column: 1 / -1;
+    align-self: center;
+  }
+
+  .copy {
+    display: grid;
+    gap: var(--s-4);
+    justify-items: start;
+    align-self: end;
+    max-width: 44rem;
+  }
+
+  .kind {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    color: var(--text);
+  }
+
+  .dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .xp-project h2 {
+    font-size: clamp(3.25rem, 1.6rem + 7.4vw, 8.5rem);
+    line-height: 0.92;
+    letter-spacing: -0.025em;
+  }
+
+  .xp-project h2.long {
+    max-width: 9ch;
+    font-size: clamp(2.9rem, 1.5rem + 5.2vw, 6rem);
+    line-height: 0.94;
+  }
+
+  .line {
+    max-width: 34ch;
+    font-size: var(--t-lede);
+    line-height: 1.35;
+    color: var(--text);
+  }
+
+  .glance {
+    align-self: end;
+    display: grid;
+    margin: 0;
+  }
+
+  .glance > div {
+    padding-block: 0.85rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .glance dt {
+    font-size: var(--t-small);
+    color: var(--muted);
+  }
+
+  .glance dd {
+    margin-top: 0.2rem;
+    font-family: var(--serif);
+    font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem);
+    line-height: 1.05;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Pinned form. It applies from the first paint, before any script has run, so the
+       page never jumps from the stacked form to this one. */
+
+    :global(.js) .xp {
+      height: calc((var(--count) + 1) * 100svh);
+    }
+
+    :global(.js) .xp .xp-stage {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    :global(.js) .xp .xp-bg {
+      display: block;
+      position: absolute;
+      inset: 0;
+    }
+
+    :global(.js) .xp .xp-lens {
+      display: block;
+      position: absolute;
+      left: var(--lens-x, 54%);
+      top: var(--lens-y, 50%);
+      width: min(74svh, 92vw);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      translate: -50% -50%;
+      scale: var(--lens, 1);
+      background: radial-gradient(circle at 32% 20%, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.02) 52%, rgb(255 255 255 / 0.1) 100%);
+      box-shadow:
+        inset 0 0 0 1px rgb(255 255 255 / 0.34),
+        inset 0 -3rem 6rem rgb(255 255 255 / 0.08),
+        0 3rem 8rem rgb(0 0 0 / 0.22);
+      will-change: scale;
+    }
+
+    :global(.js) .xp .xp-canvas {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s var(--ease);
+    }
+
+    :global(.js) .xp [data-state='live'] .xp-canvas {
+      opacity: 1;
+    }
+
+    :global(.js) .xp .xp-panel {
+      position: absolute;
+      inset: 0;
+      min-height: 0;
+      background: none;
+      padding-bottom: 6.25rem;
+      will-change: opacity;
+    }
+
+    :global(.js) .xp .xp-project {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    :global(.js) .xp .xp-poster {
+      position: absolute;
+      left: var(--lens-x, 54%);
+      top: var(--lens-y, 50%);
+      width: min(92svh, 96vw);
+      max-width: none;
+      translate: -50% -50%;
+      z-index: -1;
+      transition: opacity 0.6s var(--ease);
+    }
+
+    :global(.js) .xp .xp-poster.overview {
+      left: 50%;
+      top: 50%;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    :global(.js) .xp [data-state='live'] .xp-poster {
+      opacity: 0;
+    }
+
+    :global(.js) .xp .hero-copy {
+      translate: 0 var(--rise, 0);
+    }
+
+    :global(.js) .xp .copy,
+    :global(.js) .xp .glance {
+      translate: 0 var(--slide, 0);
+    }
+
+    :global(.js) .xp .glance {
+      align-self: center;
+    }
+
+    :global(.js) .xp .xp-rail {
+      position: absolute;
+      left: 50%;
+      bottom: 1.25rem;
+      z-index: 3;
+      display: flex;
+      gap: 0.2rem;
+      max-width: calc(100% - 2 * var(--gutter));
+      padding: 0.3rem;
+      border-radius: 999px;
+      background: rgb(8 13 43 / 0.5);
+      box-shadow: inset 0 0 0 1px var(--line);
+      backdrop-filter: blur(16px) saturate(1.3);
+      translate: -50% 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+      opacity: var(--arrive, 0);
+      pointer-events: none;
+    }
+
+    :global(.js) .xp [data-phase='projects'] .xp-rail {
+      pointer-events: auto;
+    }
+
+    .xp-rail a {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      padding-inline: 1rem;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 520;
+      color: var(--text);
+      text-decoration: none;
+      white-space: nowrap;
+      transition:
+        background 0.25s var(--ease),
+        color 0.25s var(--ease);
+    }
+
+    .xp-rail a:hover {
+      background: rgb(246 243 236 / 0.16);
+    }
+
+    .xp-rail a[aria-current] {
+      background: #f6f3ec;
+      color: #0a0f2e;
+    }
+
+    :global(.js) .xp .xp-tools {
+      position: absolute;
+      right: var(--gutter);
+      top: calc(var(--nav-h) + 0.75rem);
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+    }
+
+    .badge {
+      color: var(--muted);
+    }
+
+    .tool {
+      min-height: 2.75rem;
+      padding: 0 1rem;
+      border: 0;
+      border-radius: 999px;
+      background: rgb(8 13 43 / 0.45);
+      box-shadow: inset 0 0 0 1px var(--line);
+      font-size: 0.8125rem;
+      font-weight: 520;
+      color: var(--text);
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+    }
+
+    .tool:hover,
+    .tool[aria-pressed='true'] {
+      background: #f6f3ec;
+      color: #0a0f2e;
+    }
+
+    :global(.js) .xp .xp-cue {
+      position: absolute;
+      left: 50%;
+      bottom: 1.5rem;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      width: 3.25rem;
+      height: 3.25rem;
+      border-radius: 50%;
+      background: rgb(246 243 236 / 0.14);
+      box-shadow: inset 0 0 0 1px var(--line-strong);
+      backdrop-filter: blur(10px);
+      font-size: 1.1rem;
+      color: var(--text);
+      text-decoration: none;
+      translate: -50% 0;
+      opacity: calc(1 - var(--arrive, 0) * 4);
+    }
+
+    :global(.js) .xp [data-phase='projects'] .xp-cue {
+      visibility: hidden;
+    }
+  }
+
+  @media (max-width: 62rem) {
+    .xp-project {
+      grid-template-columns: 1fr;
+    }
+
+    .glance {
+      display: none;
+    }
+
+    :global(.js) .xp .xp-tools .badge {
+      display: none;
+    }
+  }
+
+  @media (max-width: 46rem) {
+    :global(.js) .xp .xp-stage {
+      --lens-x: 50%;
+      --lens-y: 41%;
+    }
+
+    :global(.js) .xp .xp-panel {
+      padding-bottom: 5.5rem;
+    }
+
+    .line {
+      font-size: 1.0625rem;
+    }
+
+    :global(.js) .xp .xp-rail {
+      left: var(--gutter);
+      right: var(--gutter);
+      translate: none;
+      max-width: none;
+    }
+  }
+
+  @media (max-height: 44rem) and (min-width: 46rem) {
+    .xp-project h2 {
+      font-size: clamp(3rem, 1.5rem + 5vw, 5.5rem);
+    }
+
+    .headline {
+      font-size: clamp(3rem, 1.2rem + 6vw, 6rem);
+    }
+  }
+</style>

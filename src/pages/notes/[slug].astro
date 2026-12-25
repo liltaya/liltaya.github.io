@@ -22,7 +22,7 @@ const jsonLd = {
 };
 ---
 
-<Base title={note.data.title} description={note.data.summary} type="article" jsonLd={jsonLd}>
+<Base title={note.data.title} description={note.data.summary} type="article" jsonLd={jsonLd} theme="light">
   <article class="wrap note">
     <header>
       <a class="label back" href="/notes/"><span aria-hidden="true">←</span> Engineering Notes</a>
@@ -39,7 +39,7 @@ const jsonLd = {
   .note {
     display: grid;
     gap: var(--s-7);
-    padding-block: var(--s-8) var(--s-10);
+    padding-block: calc(var(--nav-h) + var(--s-6)) var(--s-10);
   }
 
   header {

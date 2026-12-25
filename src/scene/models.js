@@ -1,13 +1,10 @@
-// The six project models and their turntable, all drawn in code with three.js.
-// The geometry and motion are unchanged from the first version of the site; only the
-// palette follows the new design tokens.
+// The project models and their turntable, all drawn in code with three.js.
 // Each builder returns { group, update(t) } where t is seconds since start.
 import * as THREE from 'three';
 
 export const C = {
-  bone: 0xb9c2d0, ink: 0x0b0d11, navy: 0x222833, cobalt: 0x54d6ff, orange: 0xf2a93b,
-  steel: 0x8792a3, wood: 0xa08f72, green: 0x45b8a2, black: 0x0c0e12, dim: 0x3a4250, wire: 0xf2a93b,
-  plate: 0x14171d, tick: 0x6d7786, edge: 0xf2f4f8,
+  bone: 0xf3eee3, ink: 0x0c1230, navy: 0x18225a, cobalt: 0x3d5bff, orange: 0xff5b14,
+  steel: 0xbfc9ee, wood: 0xe3c48d, green: 0x1fa37a, black: 0x10131f, dim: 0x39468f, wire: 0xe23d28,
 };
 
 const cache = new Map();
@@ -19,7 +16,7 @@ function mat(color, extra) {
   }
   return cache.get(key);
 }
-const edgeMat = new THREE.LineBasicMaterial({ color: C.edge, transparent: true, opacity: 0.22 });
+const edgeMat = new THREE.LineBasicMaterial({ color: C.ink, transparent: true, opacity: 0.4 });
 
 function box(w, h, d, color, x = 0, y = 0, z = 0, edges = true) {
   const geo = new THREE.BoxGeometry(w, h, d);
@@ -41,13 +38,13 @@ const ease = (v) => v * v * (3 - 2 * v);
 // A dial-like turntable every model stands on.
 export function makePlatform() {
   const g = new THREE.Group();
-  g.add(cyl(3.5, 0.22, C.plate, 0, -0.11, 0, 96));
+  g.add(cyl(3.5, 0.22, C.navy, 0, -0.11, 0, 96));
   const ring = new THREE.Mesh(new THREE.RingGeometry(3.2, 3.27, 128),
-    new THREE.MeshBasicMaterial({ color: C.cobalt, side: THREE.DoubleSide }));
+    new THREE.MeshBasicMaterial({ color: C.orange, side: THREE.DoubleSide }));
   ring.rotation.x = -Math.PI / 2; ring.position.y = 0.004; g.add(ring);
   const n = 72;
   const ticks = new THREE.InstancedMesh(new THREE.BoxGeometry(0.03, 0.012, 1),
-    new THREE.MeshBasicMaterial({ color: C.tick }), n);
+    new THREE.MeshBasicMaterial({ color: C.bone }), n);
   const d = new THREE.Object3D();
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2, len = i % 6 === 0 ? 0.26 : 0.12;
@@ -133,7 +130,7 @@ function robot() {
 // of the run matrix (one column per run, one row per stage).
 function buildscope() {
   const g = new THREE.Group();
-  g.add(box(5, 0.16, 2.7, C.plate, 0, 0.08, 0));
+  g.add(box(5, 0.16, 2.7, C.bone, 0, 0.08, 0));
   const xs = [-1.95, -1.17, -0.39, 0.39, 1.17, 1.95], FAIL = 3;
   g.add(box(4.2, 0.05, 0.07, C.ink, 0, 0.34, 0.75, false));
   xs.forEach((x, i) => {
@@ -186,7 +183,7 @@ function buildscope() {
 // planned and actual bars at the front.
 function construction() {
   const g = new THREE.Group();
-  g.add(box(5, 0.14, 3.5, C.plate, 0, 0.07, 0));
+  g.add(box(5, 0.14, 3.5, C.bone, 0, 0.07, 0));
   const floors = [], tower = new THREE.Group(); tower.position.set(-0.85, 0.14, -0.1); g.add(tower);
   for (let i = 0; i < 5; i++) {
     const f = new THREE.Group(); f.position.y = i * 0.58;
@@ -239,7 +236,7 @@ function construction() {
 // draws itself and a scanner sweeps the access log, lighting up flagged lines.
 function platform() {
   const g = new THREE.Group();
-  g.add(box(5, 0.14, 3.3, C.plate, 0, 0.07, 0));
+  g.add(box(5, 0.14, 3.3, C.bone, 0, 0.07, 0));
   g.add(box(1.3, 2.75, 1.15, C.navy, -1.5, 1.515, -0.55));
   const leds = [];
   for (let i = 0; i < 7; i++) {
@@ -295,8 +292,8 @@ function platform() {
 function cardTexture(rank, suit, red) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 360;
   const x = c.getContext('2d');
-  x.fillStyle = '#dfe4ec'; x.fillRect(0, 0, 256, 360);
-  x.fillStyle = red ? '#c97a12' : '#0b0d11';
+  x.fillStyle = '#f3eee3'; x.fillRect(0, 0, 256, 360);
+  x.fillStyle = red ? '#ff5b14' : '#0c1230';
   x.font = '800 78px "Big Shoulders", "Arial Narrow", sans-serif'; x.textBaseline = 'top'; x.fillText(rank, 20, 12);
   x.font = '170px "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
   x.fillText(suit, 128, 212);
@@ -305,8 +302,8 @@ function cardTexture(rank, suit, red) {
 function backTexture() {
   const c = document.createElement('canvas'); c.width = 128; c.height = 180;
   const x = c.getContext('2d');
-  x.fillStyle = '#222833'; x.fillRect(0, 0, 128, 180);
-  x.strokeStyle = '#54d6ff'; x.lineWidth = 2;
+  x.fillStyle = '#3d5bff'; x.fillRect(0, 0, 128, 180);
+  x.strokeStyle = '#f3eee3'; x.lineWidth = 2;
   for (let i = -180; i < 300; i += 18) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 180, 180); x.stroke(); x.beginPath(); x.moveTo(i + 180, 0); x.lineTo(i, 180); x.stroke(); }
   x.lineWidth = 10; x.strokeRect(5, 5, 118, 170);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
@@ -379,7 +376,7 @@ function arm(x, z, color) {
 }
 function forge() {
   const g = new THREE.Group(), T = 6, GAP = 0.78, BELT = 0.7, DIE = 0.89, Z = 1.2, PRESS = -0.5, IN = -1.15, OUT = 1.15;
-  g.add(box(5.1, 0.14, 3.5, C.plate, 0, 0.07, 0));
+  g.add(box(5.1, 0.14, 3.5, C.bone, 0, 0.07, 0));
 
   g.add(box(4.7, 0.13, 0.62, C.ink, 0, 0.58, Z), box(4.7, 0.09, 0.05, C.cobalt, 0, 0.66, Z - 0.33), box(4.7, 0.09, 0.05, C.cobalt, 0, 0.66, Z + 0.33));
   for (const x of [-2.1, -0.7, 0.7, 2.1]) g.add(box(0.09, 0.4, 0.5, C.dim, x, 0.34, Z, false));
@@ -446,6 +443,43 @@ function forge() {
   return { group: g, update };
 }
 
-export const builders = { forge, buildscope, construction, platform, robot, virus };
+
+// AERO: a wind-tunnel section with a cylinder and tracer particles that swing into a
+// vortex street behind it. The motion is drawn, not computed.
+function aero() {
+  const g = new THREE.Group(), CX = -1.1, CY = 1.05, R = 0.2;
+  g.add(box(5.2, 0.14, 3, C.bone, 0, 0.07, 0));
+  for (const x of [-1.9, 1.9]) for (const z of [-0.55, 0.55]) g.add(box(0.1, 0.24, 0.1, C.dim, x, 0.2, z, false));
+  const geo = new THREE.BoxGeometry(4.6, 1.5, 1.5);
+  const shell = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: C.steel, roughness: 0.2, transparent: true, opacity: 0.14, depthWrite: false }));
+  shell.position.set(0, CY, 0);
+  shell.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: C.ink, transparent: true, opacity: 0.7 })));
+  g.add(shell);
+  g.add(box(0.34, 1.7, 1.7, C.navy, -2.47, CY, 0), box(0.2, 1.62, 1.62, C.navy, 2.4, CY, 0));
+  const fan = new THREE.Group(); fan.position.set(-2.68, CY, 0); g.add(fan);
+  fan.add(cyl(0.1, 0.1, C.ink, 0, 0, 0, 16, false)); fan.children[0].rotation.z = Math.PI / 2;
+  for (let i = 0; i < 5; i++) { const b = box(0.02, 0.62, 0.2, C.steel, 0, 0.36, 0, false), h = new THREE.Group(); b.rotation.y = 0.5; h.rotation.x = (i / 5) * Math.PI * 2; h.add(b); fan.add(h); }
+  const body = cyl(R, 1.46, mat(C.orange, { emissive: C.orange, emissiveIntensity: 0.25, flatShading: false }), CX, CY, 0, 32); body.rotation.x = Math.PI / 2; g.add(body);
+
+  const N = 112, LANES = 8;
+  const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.036, 10, 8), new THREE.MeshBasicMaterial({ color: C.cobalt }), N);
+  g.add(dots);
+  const d = new THREE.Object3D();
+  function update(t) {
+    for (let i = 0; i < N; i++) {
+      const lane = i % LANES, s = ((i * 0.6180339) % 1 + t * 0.22) % 1;
+      const x = -2.2 + s * 4.4, y0 = 0.5 + (lane / (LANES - 1)) * 1.1;
+      const dx = x - CX, dy = y0 - CY, r2 = dx * dx + dy * dy;
+      let y = y0 + (dy * R * R * 1.6) / Math.max(r2, R * R);
+      if (dx > R) y += Math.sin(dx * 4.4 - t * 3 + (dy > 0 ? 0 : Math.PI)) * 0.17 * Math.exp(-Math.abs(dy) * 2.4) * clamp01((dx - R) * 1.6);
+      d.position.set(x, y, ((i * 0.3819) % 1 - 0.5) * 1.1); d.updateMatrix(); dots.setMatrixAt(i, d.matrix);
+    }
+    dots.instanceMatrix.needsUpdate = true;
+    fan.rotation.x = t * 5;
+  }
+  return { group: g, update };
+}
+
+export const builders = { forge, aero, buildscope, construction, platform, robot, virus };
 // Seconds after which each model's animation repeats exactly.
-export const LOOP = { forge: 6, buildscope: 5.6, construction: 11, platform: 8, robot: 2 / 0.42, virus: 9 };
+export const LOOP = { aero: 1 / 0.22, forge: 6, buildscope: 5.6, construction: 11, platform: 8, robot: 2 / 0.42, virus: 9 };

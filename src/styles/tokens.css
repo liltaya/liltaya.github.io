@@ -1,29 +1,37 @@
 /* Design tokens. Every colour, size and space on the site comes from here. */
 :root {
-  --obsidian: #08090b;
-  --graphite: #111318;
-  --surface: #191c22;
-  --text: #f2f4f8;
-  --muted: #9299a6;
-  --cyan: #54d6ff;
-  --amber: #f2a93b;
-  --line: rgb(242 244 248 / 0.1);
-  --line-strong: rgb(242 244 248 / 0.2);
-  --cyan-wash: rgb(84 214 255 / 0.08);
-  --amber-wash: rgb(242 169 59 / 0.1);
+  /* Dark theme: deep navy to cobalt, bone text, one coral accent. */
+  --obsidian: #080d2b;
+  --graphite: #0e1540;
+  --surface: #172055;
+  --text: #f6f3ec;
+  --muted: #aab4de;
+  --cyan: #9fb6ff;
+  --amber: #ffb347;
+  --accent: #ff6a3d;
+  --on-accent: #0a0f2e;
+  --line: rgb(246 243 236 / 0.14);
+  --line-strong: rgb(246 243 236 / 0.28);
+  --cyan-wash: rgb(159 182 255 / 0.1);
+  --amber-wash: rgb(255 179 71 / 0.12);
+  --glass: rgb(246 243 236 / 0.07);
 
+  --serif: 'Instrument Serif', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --sans: 'Instrument Sans Variable', 'Helvetica Neue', Arial, system-ui, sans-serif;
   --mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --r: 1.75rem;
+  --r-s: 1rem;
 
   /* Type scale, ratio about 1.25, fluid between 360 and 1440 px. */
   --t-micro: 0.6875rem;
   --t-small: 0.8125rem;
   --t-body: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
   --t-lede: clamp(1.125rem, 1.02rem + 0.5vw, 1.375rem);
-  --t-h3: clamp(1.1875rem, 1.1rem + 0.4vw, 1.4375rem);
-  --t-h2: clamp(1.75rem, 1.35rem + 1.8vw, 2.875rem);
-  --t-h1: clamp(2.5rem, 1.5rem + 4.6vw, 5.5rem);
-  --t-display: clamp(2.75rem, 1.2rem + 7vw, 7.25rem);
+  --t-h3: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem);
+  --t-h2: clamp(2.125rem, 1.5rem + 2.6vw, 3.75rem);
+  --t-h1: clamp(2.9rem, 1.6rem + 5.4vw, 6.25rem);
+  --t-display: clamp(3.1rem, 1.3rem + 7.6vw, 8rem);
 
   /* Spacing on a 4 px base. */
   --s-1: 0.25rem;
@@ -40,6 +48,24 @@
   --gutter: clamp(1.25rem, 0.5rem + 3.4vw, 3.5rem);
   --measure: 66ch;
   --max: 84rem;
-  --nav-h: 3.5rem;
+  --nav-h: 4.25rem;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Light theme: bone paper, navy ink. Put the class on any section, or on <body>. */
+.light {
+  --obsidian: #f4f1ea;
+  --graphite: #ebe6da;
+  --surface: #dfd9ca;
+  --text: #0c1230;
+  --muted: #4a5380;
+  --cyan: #1e33b8;
+  --amber: #a34a05;
+  --line: rgb(12 18 48 / 0.14);
+  --line-strong: rgb(12 18 48 / 0.32);
+  --cyan-wash: rgb(30 51 184 / 0.07);
+  --amber-wash: rgb(163 74 5 / 0.1);
+  --glass: rgb(12 18 48 / 0.05);
+  background: var(--obsidian);
+  color: var(--text);
 }
