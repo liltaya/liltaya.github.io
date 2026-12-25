@@ -26,26 +26,28 @@ test('the hero text is on screen before any 3D code has loaded', async ({ page }
 });
 
 test('scrolling moves through every project on one pinned screen, and the rail jumps to any of them', async ({ page, isMobile }) => {
+  // Moves between projects are smooth scrolls, which take a while on a busy machine.
+  const patient = expect.configure({ timeout: 12_000 });
   await page.goto('/?3d=off');
   const stage = page.locator(frame);
   const rail = stage.getByRole('navigation', { name: 'Projects' });
   await expect(rail.getByRole('link')).toHaveCount(7);
 
   await page.getByRole('link', { name: /View selected work/ }).click();
-  await expect(stage.getByRole('heading', { level: 2, name: 'FORGE' })).toBeVisible();
-  await expect(rail.locator('[aria-current]')).toHaveText('FORGE');
+  await patient(stage.getByRole('heading', { level: 2, name: 'FORGE' })).toBeVisible();
+  await patient(rail.locator('[aria-current]')).toHaveText('FORGE');
   await expect(page.getByRole('heading', { level: 1 })).toBeHidden();
 
   await rail.getByRole('link', { name: /^BuildScope/ }).click();
-  await expect(stage.getByRole('heading', { level: 2, name: 'BuildScope' })).toBeVisible();
-  await expect(stage.getByRole('heading', { level: 2, name: 'FORGE' })).toBeHidden();
+  await patient(stage.getByRole('heading', { level: 2, name: 'BuildScope' })).toBeVisible();
+  await patient(stage.getByRole('heading', { level: 2, name: 'FORGE' })).toBeHidden();
   // The three facts beside the model are left out on narrow screens.
   if (!isMobile) await expect(stage.getByText('706')).toBeVisible();
 
   await rail.locator('[aria-current]').focus();
   await page.keyboard.press('ArrowRight');
-  await expect(stage.getByRole('heading', { level: 2, name: 'Construction Dashboard' })).toBeVisible();
-  await expect(stage.getByRole('link', { name: /Case study/ }).locator('visible=true')).toHaveAttribute('href', '/work/construction-dashboard/');
+  await patient(stage.getByRole('heading', { level: 2, name: 'Construction Dashboard' })).toBeVisible();
+  await patient(stage.getByRole('link', { name: /Case study/ }).locator('visible=true')).toHaveAttribute('href', '/work/construction-dashboard/');
 
   // The stage stays pinned to the viewport the whole way.
   const box = await stage.boundingBox();

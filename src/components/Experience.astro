@@ -139,6 +139,7 @@ const total = String(projects.length).padStart(2, '0');
     let top = 0;
     let screen = 1;
     let queued = false;
+    let settle = 0;
 
     const measure = (): void => {
       top = root.getBoundingClientRect().top + window.scrollY;
@@ -203,7 +204,13 @@ const total = String(projects.length).padStart(2, '0');
         return;
       }
       measure();
-      window.scrollTo({ top: top + (index + 1) * screen, behavior: instant ? 'auto' : 'smooth' });
+      const target = top + (index + 1) * screen;
+      window.scrollTo({ top: target, behavior: instant ? 'auto' : 'smooth' });
+      // If a smooth scroll is interrupted or ignored, finish the move anyway.
+      window.clearTimeout(settle);
+      settle = window.setTimeout(() => {
+        if (Math.abs(window.scrollY - target) > 2) window.scrollTo({ top: target });
+      }, 1300);
     };
 
     if (pinned) {
