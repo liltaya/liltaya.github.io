@@ -30,6 +30,11 @@ test('with reduced motion the model is drawn once and offers no motion to pause'
   if (isMobile) await stage.getByRole('button', { name: 'Load 3D model' }).click();
   await expect(stage).toHaveAttribute('data-state', 'live', { timeout: 30_000 });
   await expect(stage.getByRole('button', { name: /motion/ })).toBeHidden();
+  // Let late fonts settle and keep the stage clear of the sticky bars, so that two
+  // captures can only differ if the model itself was drawn again.
+  await page.evaluate(() => document.fonts.ready);
+  await stage.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(600);
   const before = await stage.locator('canvas').screenshot();
   await page.waitForTimeout(700);
   expect(Buffer.compare(before, await stage.locator('canvas').screenshot())).toBe(0);
