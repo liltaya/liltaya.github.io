@@ -1,13 +1,49 @@
 {
   "name": "liltaya.github.io",
   "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "build": "esbuild src/main.js --bundle --minify --format=esm --target=es2020 --legal-comments=eof --outfile=assets/js/site.js"
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview --port 4321",
+    "check": "astro check",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "links": "node scripts/check-links.mjs",
+    "measure": "node scripts/lighthouse.mjs",
+    "verify": "npm run check && npm run lint && npm run test && npm run build && npm run links && npm run e2e",
+    "posters": "node scripts/posters.mjs",
+    "og": "node scripts/og.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/instrument-sans": "^5.2.0",
+    "@fontsource-variable/jetbrains-mono": "^5.2.0",
+    "astro": "^5.0.0",
+    "katex": "^0.16.0",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
     "three": "^0.187.0"
   },
   "devDependencies": {
-    "esbuild": "^0.28.2"
+    "@astrojs/check": "^0.9.0",
+    "@astrojs/sitemap": "^3.0.0",
+    "@axe-core/playwright": "^4.10.0",
+    "@playwright/test": "1.63.0",
+    "@types/katex": "^0.16.0",
+    "@types/three": "^0.187.0",
+    "eslint": "^9.0.0",
+    "eslint-plugin-astro": "^1.0.0",
+    "lighthouse": "^13.0.0",
+    "pdf-lib": "^1.17.1",
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^3.0.0"
+  },
+  "overrides": {
+    "playwright-core": "1.63.0"
   }
 }
