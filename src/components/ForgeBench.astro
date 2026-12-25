@@ -1,0 +1,804 @@
+---
+// Lab bench 01. Replays experiment 001 of liltaya/forge from the engine's own output.
+// Nothing on this bench is computed in the browser: the script only looks values up.
+import data from '../data/forge-exp001.json';
+import DemoBadge from './DemoBadge.astro';
+import ForgeTrace from './ForgeTrace.astro';
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+// A bench is a second-level heading on the lab page and a third-level one inside a case study.
+const Heading = compact ? 'h3' : 'h2';
+
+// Why each machine changes, from docs/experiments/001-blocked-pump-motor.md.
+const reasons: Record<string, string> = {
+  'P-401.winding_temp': 'The winding of M-401 starts to heat. Its cooling air is blocked, so the heat has nowhere to go.',
+  'P-401.power': 'The pump motor draws slightly more power: hot copper has more resistance.',
+  'P-401.flow': 'Thermal protection trips the motor at 155 °C. Coolant flow stops.',
+  'PR-301.die_temp': 'The die gets hotter. It was losing 5.8 kW to the coolant.',
+  'HPU-301.oil_temp': 'The hydraulic oil gets hotter for the same reason, more slowly: it has the larger heat capacity.',
+  'CT-401.fan_speed': 'The cooler fan slows down. No warm water arrives any more.',
+  'CELL.throughput': 'The press starts to pause on its die interlock at 230 °C, and throughput falls.',
+  'CELL.belt_queue': 'Billets queue on the belt while the robots wait for the press.',
+};
+
+const faultMinute = data.scenario.fault_at / 60;
+const events = data.departures
+  .filter((departure) => reasons[departure.signal])
+  .map((departure) => ({
+    signal: departure.signal,
+    equipment: departure.equipment,
+    after: departure.minutes,
+    at: Math.round((data.scenario.fault_at + departure.minutes * 60) / 30) * 30,
+    text: reasons[departure.signal] ?? '',
+  }));
+
+const firstDeparture: Record<string, number> = {};
+for (const departure of data.departures) {
+  const at = data.scenario.fault_at + departure.minutes * 60;
+  if (firstDeparture[departure.equipment] === undefined || at < (firstDeparture[departure.equipment] ?? Infinity)) {
+    firstDeparture[departure.equipment] = at;
+  }
+}
+
+interface Node {
+  id: string;
+  name: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  reads?: { signal: string; unit: string; digits: number }[];
+}
+
+const nodes: Node[] = [
+  { id: 'HPU-301', name: 'Hydraulic unit', x: 150, y: 170, w: 170, h: 78, reads: [{ signal: 'HPU-301.oil_temp', unit: '°C oil', digits: 1 }] },
+  { id: 'PR-301', name: 'Forging press', x: 400, y: 170, w: 170, h: 96, reads: [{ signal: 'PR-301.die_temp', unit: '°C die', digits: 0 }] },
+  { id: 'P-401', name: 'Coolant pump', x: 700, y: 170, w: 190, h: 96, reads: [{ signal: 'P-401.winding_temp', unit: '°C winding', digits: 0 }, { signal: 'P-401.flow', unit: 'L/min', digits: 0 }] }, // prettier-ignore
+  { id: 'CT-401', name: 'Dry cooler', x: 400, y: 38, w: 170, h: 64, reads: [{ signal: 'CT-401.fan_speed', unit: '% fan', digits: 0 }] },
+  { id: 'T-401', name: 'Coolant tank', x: 700, y: 38, w: 190, h: 64, reads: [{ signal: 'T-401.temp', unit: '°C', digits: 1 }] },
+  { id: 'R-201', name: 'Loading robot', x: 290, y: 300, w: 130, h: 44 },
+  { id: 'R-202', name: 'Unloading robot', x: 550, y: 300, w: 130, h: 44 },
+  { id: 'CV-101', name: 'Belt conveyor', x: 70, y: 380, w: 820, h: 46, reads: [{ signal: 'CELL.belt_queue', unit: 'billets waiting', digits: 1 }] },
+];
+
+// Couplings from forge/registry.py, routed by hand.
+const pipes = [
+  { medium: 'coolant', d: 'M840 102V170' },
+  { medium: 'coolant', d: 'M700 232H570' },
+  { medium: 'coolant', d: 'M740 170V136H235V170' },
+  { medium: 'coolant', d: 'M190 170V70H400' },
+  { medium: 'coolant', d: 'M485 170V102' },
+  { medium: 'coolant', d: 'M570 70H700' },
+  { medium: 'oil', d: 'M320 216H400' },
+  { medium: 'billets', d: 'M355 380V344' },
+  { medium: 'billets', d: 'M400 322H420V266' },
+  { medium: 'billets', d: 'M550 266V322H570' },
+  { medium: 'billets', d: 'M615 344V380' },
+];
+
+const summary = [
+  { label: 'Parts forged in two hours', healthy: data.summary.healthy.parts, faulty: data.summary.faulty.parts, digits: 0, unit: '' },
+  { label: 'Energy per part', healthy: data.summary.healthy.energy_per_part_wh, faulty: data.summary.faulty.energy_per_part_wh, digits: 1, unit: 'Wh' },
+  { label: 'Energy used', healthy: data.summary.healthy.energy_kwh, faulty: data.summary.faulty.energy_kwh, digits: 1, unit: 'kWh' },
+];
+const fmt = (value: number, digits: number) => value.toLocaleString('en-CA', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+---
+
+<section class:list={['bench', { compact }]} data-forge-bench aria-labelledby="forge-bench-title">
+  <header class="bench-head">
+    <div>
+      <span class="label"><b>Bench 01</b> · FORGE</span>
+      <Heading id="forge-bench-title">How far does a blocked motor fan reach?</Heading>
+    </div>
+    <DemoBadge kind="recorded" />
+  </header>
+
+  <p class="bench-intro">
+    Ten minutes into a healthy shift, the cooling air of the 1.5 kW coolant pump motor is blocked. Play the two simulated hours that follow, or drag the time. The dashed line is the same run without the fault.
+  </p>
+
+  <div class="bench-main">
+    <div class="viewport">
+      <svg viewBox="0 0 960 450" role="img" aria-labelledby="forge-schematic-title forge-schematic-desc">
+        <title id="forge-schematic-title">Schematic of the forging cell</title>
+        <desc id="forge-schematic-desc">
+          Eight machines joined by a billet path, an oil line and a coolant loop. Machines are outlined in amber once their readings have left the healthy run. The list of events beside the schematic gives the same information as text.
+        </desc>
+        <g class="pipes">
+          {pipes.map((pipe) => <path d={pipe.d} class={pipe.medium} data-pipe={pipe.medium} />)}
+        </g>
+        {
+          nodes.map((node) => (
+            <g class="node" data-node={node.id} data-departs={firstDeparture[node.id] ?? ''} transform={`translate(${node.x} ${node.y})`}>
+              <rect width={node.w} height={node.h} />
+              <text class="tag" x="12" y="20">{node.id}</text>
+              <text class="name" x="12" y="36">{node.name}</text>
+              <text class="flag" x={node.w - 12} y="20" text-anchor="end" data-flag />
+              {node.reads?.map((read, index) =>
+                node.id === 'CV-101' ? (
+                  <text class="value" x={node.w - 12} y="36" text-anchor="end">
+                    <tspan data-read={read.signal} data-digits={read.digits}>n/a</tspan>
+                    <tspan class="unit"> {read.unit}</tspan>
+                  </text>
+                ) : (
+                  <text class="value" x="12" y={58 + index * 20}>
+                    <tspan data-read={read.signal} data-digits={read.digits}>n/a</tspan>
+                    <tspan class="unit"> {read.unit}</tspan>
+                  </text>
+                ),
+              )}
+            </g>
+          ))
+        }
+        <g class="legend" transform="translate(70 22)">
+          <path d="M0 0H26" class="coolant on" /><text x="34" y="4">coolant</text>
+          <path d="M0 18H26" class="oil" /><text x="34" y="22">oil pressure</text>
+          <path d="M0 36H26" class="billets" /><text x="34" y="40">billets</text>
+        </g>
+      </svg>
+      <ul class="machine-list" aria-label="Machines and their readings">
+        {
+          nodes.map((node) => (
+            <li class="node-row" data-node={node.id} data-departs={firstDeparture[node.id] ?? ''}>
+              <span class="row-tag">
+                <b>{node.id}</b> {node.name}
+              </span>
+              <span class="row-values">
+                {node.reads?.map((read) => (
+                  <span>
+                    <span class="num" data-read={read.signal} data-digits={read.digits}>n/a</span> <span class="unit">{read.unit}</span>
+                  </span>
+                ))}
+                <span class="row-flag" data-flag />
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <aside class="log" aria-label="What changes, in order">
+      <p class="clock">
+        <span class="label">Simulated time</span>
+        <span class="num big" data-clock>0 min</span>
+        <span class="num rel" data-relative>10 min before the fault</span>
+      </p>
+      <ol class="events">
+        <li data-event={data.scenario.fault_at}>
+          <button type="button" data-seek={data.scenario.fault_at}>
+            <span class="num">{faultMinute} min</span>
+            <span>Fault: the frame-to-air conductance of M-401 falls by 90 % within one minute.</span>
+          </button>
+        </li>
+        {
+          events.map((event) => (
+            <li data-event={event.at}>
+              <button type="button" data-seek={event.at}>
+                <span class="num">+{Math.round(event.after)} min</span>
+                <span>{event.text}</span>
+              </button>
+            </li>
+          ))
+        }
+      </ol>
+    </aside>
+  </div>
+
+  <div class="transport">
+    <button type="button" class="btn primary" data-play aria-pressed="false">Play</button>
+    <label class="scrub">
+      <span class="sr-only">Simulated time</span>
+      <input type="range" min="0" max={data.scenario.duration - 30} step="30" value="0" data-scrub />
+    </label>
+    <label class="speed">
+      <span class="label">Speed</span>
+      <select data-speed>
+        <option value="120">2 min / s</option>
+        <option value="240" selected>4 min / s</option>
+        <option value="600">10 min / s</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="traces">
+    <ForgeTrace signal="P-401.winding_temp" title="motor winding" interactive limits={[{ value: 155, label: 'trip 155' }]} />
+    <ForgeTrace signal="P-401.flow" title="coolant flow" interactive />
+    <ForgeTrace signal="PR-301.die_temp" title="die temperature" interactive limits={[{ value: 230, label: 'interlock 230' }]} />
+    <ForgeTrace signal="CELL.throughput" title="throughput" interactive />
+  </div>
+
+  <div class="outcome">
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Outcome of the two runs">
+      <table class="data">
+        <thead>
+          <tr><th>After two hours</th><th class="num">Healthy</th><th class="num">With the fault</th></tr>
+        </thead>
+        <tbody>
+          {
+            summary.map((row) => (
+              <tr>
+                <td>{row.label}</td>
+                <td class="num">{fmt(row.healthy, row.digits)} {row.unit}</td>
+                <td class="num hot">{fmt(row.faulty, row.digits)} {row.unit}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="provenance">
+      <span class="label">Where these numbers come from</span>
+      <p>
+        Recorded on 25 December 2026 by running <code>{data.source.command}</code> from <code>{data.source.repository}</code> at commit <code>{data.source.commit}</code> (engine {data.source.engine}, seed {data.scenario.seed}). Plotted values are {data.source.sampling}. The repository’s own write-up of this run reports the same 719 and 434 parts.
+      </p>
+      <p>
+        The delay depends on two assumed numbers, the motor frame’s heat capacity and the share of cooling that survives. A real motor of this size could take half or twice as long.
+      </p>
+      {!compact && (
+        <div class="row">
+          <a class="btn" href="/forge/">Open the live engine <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn" href="/work/forge/">Case study</a>
+        </div>
+      )}
+    </div>
+  </div>
+
+  <details class="alt">
+    <summary>All recorded departures as a table</summary>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Recorded departures">
+      <table class="data">
+        <thead>
+          <tr><th>Signal</th><th>Machine</th><th class="num">Minutes after the fault</th><th class="num">Largest change</th></tr>
+        </thead>
+        <tbody>
+          {
+            data.departures.map((departure) => (
+              <tr>
+                <td class="mono">{departure.signal}</td>
+                <td>{departure.equipment}</td>
+                <td class="num">{departure.minutes.toFixed(1)}</td>
+                <td class="num">{departure.change === null ? 'reading stopped' : departure.change.toFixed(2)}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>
+
+<script>
+  import data from '../data/forge-exp001.json';
+  import { formatNumber, indexAt, linear } from '../lib/chart';
+
+  const signals = new Map(data.signals.map((signal) => [signal.id, signal]));
+  const faultAt = data.scenario.fault_at;
+  const last = data.scenario.duration - 30;
+
+  for (const bench of document.querySelectorAll<HTMLElement>('[data-forge-bench]')) {
+    const scrub = bench.querySelector<HTMLInputElement>('[data-scrub]');
+    const play = bench.querySelector<HTMLButtonElement>('[data-play]');
+    const speed = bench.querySelector<HTMLSelectElement>('[data-speed]');
+    const clock = bench.querySelector<HTMLElement>('[data-clock]');
+    const relative = bench.querySelector<HTMLElement>('[data-relative]');
+    if (!scrub || !play || !speed || !clock || !relative) continue;
+
+    const reads = [...bench.querySelectorAll<HTMLElement | SVGElement>('[data-read]')];
+    const nodes = [...bench.querySelectorAll<HTMLElement | SVGElement>('[data-node]')];
+    const coolant = [...bench.querySelectorAll<SVGPathElement>('[data-pipe="coolant"]')];
+    const billets = [...bench.querySelectorAll<SVGPathElement>('[data-pipe="billets"]')];
+    const events = [...bench.querySelectorAll<HTMLElement>('[data-event]')];
+    const traces = [...bench.querySelectorAll<HTMLElement>('[data-trace]')].map((figure) => ({
+      series: signals.get(figure.dataset.trace ?? ''),
+      cursor: figure.querySelector<SVGLineElement>('[data-cursor]'),
+      now: figure.querySelector<HTMLElement>('[data-now]'),
+      was: figure.querySelector<HTMLElement>('[data-was]'),
+      sx: linear([0, data.scenario.duration], [Number(figure.dataset.x0), Number(figure.dataset.x1)]),
+    }));
+
+    // The alarms of each machine in the faulty run, oldest first.
+    const alarms = new Map<string, { t: number; level: string }[]>();
+    for (const alarm of data.alarms) {
+      const machine = alarm.signal.split('.')[0] ?? '';
+      const list = alarms.get(machine) ?? [];
+      list.push({ t: alarm.t, level: alarm.level });
+      alarms.set(machine, list);
+    }
+
+    let time = 0;
+    let playing = false;
+    let frame = 0;
+    let previous = 0;
+
+    const render = (): void => {
+      const index = indexAt(data.time, time);
+      const minute = Math.round(time / 60);
+      clock.textContent = `${minute} min`;
+      const offset = Math.round((time - faultAt) / 60);
+      relative.textContent = offset < 0 ? `${-offset} min before the fault` : offset === 0 ? 'the fault starts' : `${offset} min after the fault`;
+      scrub.value = String(time);
+      scrub.setAttribute('aria-valuetext', `${minute} minutes, ${relative.textContent}`);
+
+      for (const span of reads) {
+        const series = signals.get(span.dataset.read ?? '');
+        span.textContent = formatNumber(series?.faulty[index], Number(span.dataset.digits ?? 1));
+      }
+
+      for (const node of nodes) {
+        const departs = Number(node.dataset.departs || Infinity);
+        const raised = (alarms.get(node.dataset.node ?? '') ?? []).filter((alarm) => alarm.t <= time);
+        const level = raised.some((alarm) => alarm.level === 'alarm') ? 'alarm' : raised.length ? 'warning' : '';
+        node.classList.toggle('departed', time >= departs);
+        node.classList.toggle('alarm', level === 'alarm');
+        const flag = node.querySelector('[data-flag]');
+        if (flag) flag.textContent = level ? level.toUpperCase() : time >= departs ? 'CHANGED' : '';
+      }
+
+      const flow = signals.get('P-401.flow')?.faulty[index] ?? 0;
+      const throughput = signals.get('CELL.throughput')?.faulty[index] ?? 0;
+      for (const pipe of coolant) pipe.classList.toggle('on', (flow ?? 0) > 5);
+      for (const pipe of billets) pipe.classList.toggle('on', (throughput ?? 0) > 60);
+
+      for (const event of events) event.classList.toggle('reached', time >= Number(event.dataset.event));
+
+      for (const trace of traces) {
+        const x = trace.sx(time).toFixed(1);
+        trace.cursor?.setAttribute('x1', x);
+        trace.cursor?.setAttribute('x2', x);
+        if (trace.now) trace.now.textContent = formatNumber(trace.series?.faulty[index], 1);
+        if (trace.was) trace.was.textContent = formatNumber(trace.series?.healthy[index], 1);
+      }
+    };
+
+    const stop = (): void => {
+      playing = false;
+      cancelAnimationFrame(frame);
+      play.textContent = time >= last ? 'Replay' : 'Play';
+      play.setAttribute('aria-pressed', 'false');
+      bench.classList.remove('playing');
+    };
+
+    const tick = (now: number): void => {
+      if (!playing) return;
+      const delta = previous ? (now - previous) / 1000 : 0;
+      previous = now;
+      time = Math.min(last, time + delta * Number(speed.value));
+      render();
+      if (time >= last) stop();
+      else frame = requestAnimationFrame(tick);
+    };
+
+    play.addEventListener('click', () => {
+      if (playing) {
+        stop();
+        return;
+      }
+      if (time >= last) time = 0;
+      playing = true;
+      previous = 0;
+      play.textContent = 'Pause';
+      play.setAttribute('aria-pressed', 'true');
+      bench.classList.add('playing');
+      frame = requestAnimationFrame(tick);
+    });
+
+    scrub.addEventListener('input', () => {
+      if (playing) stop();
+      time = Number(scrub.value);
+      play.textContent = 'Play';
+      render();
+    });
+
+    for (const button of bench.querySelectorAll<HTMLButtonElement>('[data-seek]')) {
+      button.addEventListener('click', () => {
+        if (playing) stop();
+        time = Math.min(last, Number(button.dataset.seek));
+        play.textContent = 'Play';
+        render();
+      });
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && playing) stop();
+    });
+
+    // Start at the moment the motor trips when the page asks for it, otherwise at zero.
+    const start = Number(new URLSearchParams(location.search).get('t'));
+    if (Number.isFinite(start) && start > 0) time = Math.min(last, Math.round(start / 30) * 30);
+    render();
+  }
+</script>
+
+<style>
+  .bench {
+    display: grid;
+    gap: var(--s-5);
+    padding: clamp(1rem, 2.4vw, 2rem);
+    border: 1px solid var(--line);
+    background: var(--obsidian);
+  }
+
+  .bench-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: start;
+    gap: var(--s-4);
+    padding-bottom: var(--s-4);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .bench-head :is(h2, h3) {
+    font-stretch: 100%;
+    line-height: 1.2;
+    letter-spacing: -0.012em;
+    margin-top: var(--s-2);
+    font-size: var(--t-h3);
+  }
+
+  .bench-intro {
+    max-width: var(--measure);
+    color: var(--muted);
+  }
+
+  .bench-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(16rem, 1fr);
+    gap: clamp(1rem, 2vw, 2rem);
+    align-items: start;
+  }
+
+  .viewport {
+    border: 1px solid var(--line);
+    background:
+      linear-gradient(to right, var(--line) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem,
+      linear-gradient(to bottom, var(--line) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem,
+      var(--graphite);
+  }
+
+  .viewport svg {
+    width: 100%;
+    height: auto;
+  }
+
+  .pipes path,
+  .legend path {
+    fill: none;
+    stroke-width: 2;
+    stroke: var(--muted);
+    stroke-opacity: 0.5;
+  }
+
+  .pipes .coolant,
+  .legend .coolant {
+    stroke-dasharray: 2 6;
+  }
+
+  .pipes .coolant.on,
+  .legend .coolant.on {
+    stroke: var(--cyan);
+    stroke-opacity: 1;
+    stroke-dasharray: 8 6;
+  }
+
+  .pipes .billets {
+    stroke-dasharray: 2 6;
+  }
+
+  .pipes .billets.on,
+  .legend .billets {
+    stroke: var(--amber);
+    stroke-opacity: 0.9;
+    stroke-dasharray: 3 9;
+  }
+
+  .pipes .oil,
+  .legend .oil {
+    stroke: var(--text);
+    stroke-opacity: 0.6;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .playing .pipes .on {
+      animation: flow 0.9s linear infinite;
+    }
+  }
+
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -28;
+    }
+  }
+
+  .node rect {
+    fill: var(--obsidian);
+    stroke: var(--line-strong);
+    stroke-width: 1;
+    transition: stroke 0.3s var(--ease);
+  }
+
+  .node.departed rect {
+    stroke: var(--amber);
+  }
+
+  .node.alarm rect {
+    fill: #1d160a;
+    stroke-width: 2;
+  }
+
+  .node text,
+  .legend text {
+    font-family: var(--mono);
+    font-size: 11px;
+    fill: var(--muted);
+  }
+
+  .node .tag {
+    fill: var(--text);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .node .value {
+    font-size: 14px;
+    fill: var(--cyan);
+  }
+
+  .node.departed .value {
+    fill: var(--amber);
+  }
+
+  .node .value .unit {
+    font-size: 10px;
+    fill: var(--muted);
+  }
+
+  .node .flag {
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    fill: var(--amber);
+  }
+
+  .machine-list {
+    display: none;
+    margin: 0;
+    padding: 0 var(--s-3);
+    list-style: none;
+    background: var(--obsidian);
+  }
+
+  .node-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.15rem var(--s-4);
+    padding-block: 0.6rem;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--t-small);
+    color: var(--muted);
+  }
+
+  .node-row b {
+    font-family: var(--mono);
+    font-weight: 600;
+    color: var(--text);
+    margin-right: 0.4em;
+  }
+
+  .row-values {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0 0.9em;
+  }
+
+  .node-row .num {
+    color: var(--cyan);
+  }
+
+  .node-row.departed .num,
+  .row-flag {
+    color: var(--amber);
+  }
+
+  .node-row.departed {
+    box-shadow: inset 2px 0 0 var(--amber);
+    padding-left: var(--s-3);
+  }
+
+  .row-flag {
+    font-family: var(--mono);
+    font-size: var(--t-micro);
+    letter-spacing: 0.08em;
+  }
+
+  .node-row .unit {
+    font-size: var(--t-micro);
+  }
+
+  .log {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  .clock {
+    display: grid;
+    gap: 0.15rem;
+    padding-bottom: var(--s-4);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .clock .big {
+    font-size: 2.5rem;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--text);
+  }
+
+  .clock .rel {
+    font-size: var(--t-small);
+    color: var(--amber);
+  }
+
+  .events {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .events button {
+    display: grid;
+    grid-template-columns: 4.25rem 1fr;
+    gap: var(--s-3);
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.55rem 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: none;
+    text-align: left;
+    font-size: var(--t-small);
+    line-height: 1.4;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 0.25s var(--ease);
+  }
+
+  .events button:hover {
+    color: var(--text);
+  }
+
+  .events .num {
+    color: inherit;
+  }
+
+  .events .reached button {
+    color: var(--text);
+  }
+
+  .events .reached .num {
+    color: var(--amber);
+  }
+
+  .transport {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--s-4);
+    padding-block: var(--s-3);
+    border-block: 1px solid var(--line);
+  }
+
+  .transport .btn {
+    min-width: 6.5rem;
+    justify-content: center;
+  }
+
+  .scrub input {
+    width: 100%;
+    height: 2.75rem;
+    margin: 0;
+    accent-color: var(--cyan);
+    cursor: pointer;
+  }
+
+  .speed {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+  }
+
+  .speed select {
+    min-height: 2.75rem;
+    padding: 0 0.6rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    background: var(--obsidian);
+    font-family: var(--mono);
+    font-size: var(--t-small);
+  }
+
+  .traces {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-5) clamp(1.5rem, 4vw, 4rem);
+  }
+
+  .outcome {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: start;
+    padding-top: var(--s-4);
+  }
+
+  .outcome .hot {
+    color: var(--amber);
+  }
+
+  .provenance {
+    display: grid;
+    gap: var(--s-3);
+    font-size: var(--t-small);
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .provenance .row {
+    margin-top: var(--s-2);
+  }
+
+  .alt summary {
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: var(--t-small);
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .alt summary:hover {
+    color: var(--cyan);
+  }
+
+  .alt[open] summary {
+    margin-bottom: var(--s-3);
+  }
+
+  @media (max-width: 58rem) {
+    .bench-main,
+    .outcome {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    /* The schematic is unreadable at phone width, so the same states are shown as a list. */
+    .viewport svg {
+      display: none;
+    }
+
+    .machine-list {
+      display: block;
+    }
+  }
+
+  @media (max-width: 36rem) {
+    .traces {
+      grid-template-columns: 1fr;
+    }
+
+    .transport {
+      grid-template-columns: auto 1fr;
+    }
+
+    .scrub {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+  }
+</style>

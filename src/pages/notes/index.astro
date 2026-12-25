@@ -1,0 +1,141 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+const notes = (await getCollection('notes', ({ data }) => !data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const gh = 'https://github.com/liltaya';
+
+// Working documents kept beside the code. They are the source material for future notes.
+const documents = [
+  { project: 'FORGE', title: 'Engineering models', text: 'Equations, parameters, assumptions and limits of every model in the cell.', href: `${gh}/forge/blob/main/docs/engineering-models.md`, topic: 'Numerical simulation' },
+  { project: 'FORGE', title: 'Validation', text: 'Reference cases, balances, mutation checks, the defects reviews found and the work still open.', href: `${gh}/forge/blob/main/docs/validation.md`, topic: 'Scientific validation' },
+  { project: 'FORGE', title: 'Decisions', text: 'Fifteen choices, the alternatives that were considered and what each one costs.', href: `${gh}/forge/blob/main/docs/decisions.md`, topic: 'Engineering trade-offs' },
+  { project: 'FORGE', title: 'Experiment 001: how far does a blocked motor fan reach?', text: 'Question, method, result, what surprised and the limits of one fault-propagation run.', href: `${gh}/forge/blob/main/docs/experiments/001-blocked-pump-motor.md`, topic: 'Numerical simulation' },
+  { project: 'FORGE', title: 'Architecture', text: 'Requirements, boundaries, the 2 ms step, frames, storage and determinism.', href: `${gh}/forge/blob/main/docs/architecture.md`, topic: 'Software architecture' },
+  { project: 'BuildScope', title: 'Architecture', text: 'Run lifecycle, data model, process groups, SQLite locking and scheduling rules.', href: `${gh}/buildscope-ai/blob/main/docs/architecture.md`, topic: 'Concurrent execution' },
+  { project: 'BuildScope', title: 'Pull request 25: score stages from their track record', text: 'Why a failure model ranked below chance on its own holdout, and the change that fixed it.', href: `${gh}/buildscope-ai/pull/25`, topic: 'Debugging complex systems' },
+  { project: 'BuildScope', title: 'Security model', text: 'What a single-user, loopback-only tool defends against and what it does not.', href: `${gh}/buildscope-ai/blob/main/SECURITY.md`, topic: 'Software architecture' },
+];
+---
+
+<Base title="Engineering Notes" description="Engineering Notes by Taisiia Mamenko, and the working documents kept beside each project: models, validation, decisions and architecture.">
+  <header class="wrap head">
+    <span class="label"><b>Engineering Notes</b></span>
+    <h1>Notes from the bench.</h1>
+    <p class="lede muted">
+      Longer write-ups on simulation, validation and the trade-offs behind each system. Nothing is published here until it has been written and checked by me.
+    </p>
+  </header>
+
+  <div class="wrap body">
+    <section aria-labelledby="published">
+      <h2 id="published" class="label">Published notes</h2>
+      {
+        notes.length > 0 ? (
+          <ul class="notes">
+            {notes.map((note) => (
+              <li>
+                <a href={`/notes/${note.id}/`}>
+                  <span class="num">{note.data.date.toISOString().slice(0, 10)}</span>
+                  <span class="title">{note.data.title}</span>
+                  <span class="muted">{note.data.summary}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="empty">No notes have been published yet. The first ones are being written from the documents below.</p>
+        )
+      }
+    </section>
+
+    <section aria-labelledby="documents">
+      <h2 id="documents" class="label">Working documents, kept beside the code</h2>
+      <ul class="docs">
+        {
+          documents.map((document) => (
+            <li>
+              <a href={document.href} rel="noopener">
+                <span class="label">{document.project} · {document.topic}</span>
+                <span class="title">{document.title} <span aria-hidden="true">↗</span></span>
+                <span class="muted">{document.text}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .head {
+    display: grid;
+    gap: var(--s-5);
+    padding-block: var(--s-9) var(--s-7);
+  }
+
+  .body {
+    display: grid;
+    gap: var(--s-8);
+    padding-bottom: var(--s-10);
+  }
+
+  h2.label {
+    margin-bottom: var(--s-3);
+    font-size: var(--t-micro);
+    font-stretch: 100%;
+    color: var(--cyan);
+  }
+
+  .empty {
+    padding: var(--s-5);
+    border: 1px dashed var(--line-strong);
+    color: var(--muted);
+    max-width: var(--measure);
+  }
+
+  .notes,
+  .docs {
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .docs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: clamp(2rem, 5vw, 5rem);
+  }
+
+  .notes a,
+  .docs a {
+    display: grid;
+    gap: 0.35rem;
+    height: 100%;
+    padding-block: var(--s-5);
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+
+  .title {
+    font-size: var(--t-h3);
+    font-weight: 540;
+    line-height: 1.2;
+    letter-spacing: -0.012em;
+    color: var(--text);
+  }
+
+  a:hover .title {
+    color: var(--cyan);
+  }
+
+  .docs .muted,
+  .notes .muted {
+    font-size: 0.9375rem;
+  }
+
+  @media (max-width: 54rem) {
+    .docs {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

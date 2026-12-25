@@ -1,0 +1,134 @@
+---
+import Base from '../layouts/Base.astro';
+import DemoBadge from '../components/DemoBadge.astro';
+import ForgeBench from '../components/ForgeBench.astro';
+import BuildBench from '../components/BuildBench.astro';
+import PumpBench from '../components/PumpBench.astro';
+import { demoKinds, type DemoKind } from '../lib/site';
+
+const kinds = Object.keys(demoKinds) as DemoKind[];
+---
+
+<Base
+  title="The Engineering Lab"
+  description="Interactive demonstrations from Taisiia Mamenko’s projects: a recorded fault spreading through a simulated forging cell, a CI run history, and a pump’s operating point. Each one says whether it is live, simplified, recorded or illustrative."
+  image="/og/lab.png"
+>
+  <header class="wrap lab-head">
+    <span class="label"><b>The Engineering Lab</b></span>
+    <h1>Three benches. Nothing staged.</h1>
+    <p class="lede muted">
+      Each bench lets you work with something one of the projects computes. Before you touch it, it tells you which of four things it is.
+    </p>
+    <ul class="kinds">
+      {kinds.map((kind) => <li><DemoBadge kind={kind} note /></li>)}
+    </ul>
+    <nav class="jump" aria-label="Benches">
+      <a href="#bench-forge">01 Fault propagation</a>
+      <a href="#bench-buildscope">02 Run history</a>
+      <a href="#bench-pump">03 Operating point</a>
+      <a href="#bench-live">04 Live engine</a>
+    </nav>
+  </header>
+
+  <div class="wrap benches">
+    <div id="bench-forge"><ForgeBench /></div>
+    <div id="bench-buildscope"><BuildBench /></div>
+    <div id="bench-pump"><PumpBench /></div>
+
+    <section class="live" id="bench-live" aria-labelledby="live-title">
+      <div>
+        <span class="label"><b>Bench 04</b> · FORGE</span>
+        <h2 id="live-title">The whole cell, computed while you watch.</h2>
+        <p class="muted">
+          The same C++ engine that produced bench 01, compiled to WebAssembly and running in a Web Worker. Start the cell, inject any of nine faults and inspect each machine. It opens as its own application and downloads about 2 MB, so it is not loaded on this page.
+        </p>
+      </div>
+      <div class="live-side">
+        <DemoBadge kind="live" />
+        <a class="btn primary" href="/forge/">Open the live engine <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .lab-head {
+    display: grid;
+    gap: var(--s-5);
+    padding-block: var(--s-9) var(--s-7);
+  }
+
+  .lab-head h1 {
+    max-width: 14ch;
+  }
+
+  .kinds {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: var(--s-3) var(--s-6);
+    padding-block: var(--s-4);
+    border-block: 1px solid var(--line);
+  }
+
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-5);
+  }
+
+  .jump a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-family: var(--mono);
+    font-size: var(--t-small);
+    color: var(--muted);
+  }
+
+  .jump a:hover {
+    color: var(--cyan);
+  }
+
+  .benches {
+    display: grid;
+    gap: var(--s-8);
+    padding-bottom: var(--s-10);
+  }
+
+  .benches > div {
+    scroll-margin-top: calc(var(--nav-h) + 1rem);
+  }
+
+  .live {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: var(--s-6);
+    align-items: end;
+    padding: clamp(1rem, 2.4vw, 2rem);
+    border: 1px solid var(--cyan);
+    background: var(--cyan-wash);
+  }
+
+  .live h2 {
+    margin-block: var(--s-2) var(--s-3);
+    font-size: var(--t-h2);
+    max-width: 18ch;
+  }
+
+  .live p {
+    max-width: var(--measure);
+  }
+
+  .live-side {
+    display: grid;
+    gap: var(--s-4);
+    justify-items: start;
+  }
+
+  @media (max-width: 54rem) {
+    .live {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

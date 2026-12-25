@@ -1,0 +1,100 @@
+---
+interface Props {
+  id: string;
+  number: string;
+  title: string;
+  wide?: boolean;
+}
+
+const { id, number, title, wide = false } = Astro.props;
+---
+
+<section class:list={['cs', { wide }]} id={id} aria-labelledby={`${id}-title`}>
+  <header>
+    <span class="label"><b>{number}</b></span>
+    <h2 id={`${id}-title`}>{title}</h2>
+  </header>
+  <div class="cs-body">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .cs {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(1rem, 2vw, 2rem);
+    padding-block: var(--s-8);
+    border-top: 1px solid var(--line);
+    scroll-margin-top: calc(var(--nav-h) + 3.25rem);
+  }
+
+  header {
+    grid-column: 1 / span 3;
+    align-self: start;
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  h2 {
+    font-size: var(--t-h3);
+    font-stretch: 100%;
+    line-height: 1.15;
+    letter-spacing: -0.014em;
+  }
+
+  .cs-body {
+    grid-column: 5 / -1;
+    min-width: 0;
+  }
+
+  .cs.wide {
+    row-gap: var(--s-5);
+  }
+
+  .cs.wide header,
+  .cs.wide .cs-body {
+    grid-column: 1 / -1;
+  }
+
+  .cs-body > :global(* + *) {
+    margin-top: var(--s-5);
+  }
+
+  .cs-body > :global(p),
+  .cs-body > :global(ul),
+  .cs-body > :global(ol) {
+    max-width: var(--measure);
+  }
+
+  .cs-body > :global(ul),
+  .cs-body > :global(ol) {
+    padding-left: 1.15em;
+  }
+
+  .cs-body :global(li + li) {
+    margin-top: 0.5em;
+  }
+
+  .cs-body :global(li::marker) {
+    color: var(--muted);
+  }
+
+  .cs-body :global(h3) {
+    margin-top: var(--s-7);
+    font-size: 1.0625rem;
+    letter-spacing: 0;
+  }
+
+  @media (max-width: 54rem) {
+    header,
+    .cs-body {
+      grid-column: 1 / -1;
+    }
+
+    .cs {
+      row-gap: var(--s-4);
+      padding-block: var(--s-7);
+    }
+  }
+</style>

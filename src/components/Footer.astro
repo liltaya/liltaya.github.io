@@ -1,0 +1,102 @@
+---
+import { site } from '../lib/site';
+---
+
+<footer class="foot no-print" id="contact">
+  <div class="wrap">
+    <div class="grid top">
+      <div class="lead">
+        <span class="label"><b>Contact</b></span>
+        <h2>Available for a co‑op, {site.availability}.</h2>
+        <p class="muted">{site.availabilityNote}. Email is the fastest way to reach me.</p>
+      </div>
+      <div class="ways">
+        <a class="email" href={`mailto:${site.email}`}>{site.email}</a>
+        <ul class="links">
+          <li><a href={site.linkedin} rel="noopener">LinkedIn</a></li>
+          <li><a href={site.github} rel="noopener">GitHub</a></li>
+          <li><a href={site.resume}>Résumé (PDF)</a></li>
+          <li><a href="/recruiter/">Recruiter view</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="base">
+      <span class="label">{site.name} · {site.location}</span>
+      <span class="label"><a href="https://github.com/liltaya/liltaya.github.io" rel="noopener">Source of this site</a></span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .foot {
+    border-top: 1px solid var(--line);
+    padding-block: var(--s-10) var(--s-6);
+    background: var(--graphite);
+  }
+
+  .lead {
+    grid-column: 1 / span 7;
+  }
+
+  .lead h2 {
+    margin-block: var(--s-4) var(--s-4);
+    max-width: 16ch;
+  }
+
+  .ways {
+    grid-column: 9 / -1;
+    align-self: end;
+  }
+
+  .email {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: clamp(1.125rem, 0.9rem + 1vw, 1.5rem);
+    color: var(--cyan);
+    text-decoration-color: rgb(84 214 255 / 0.4);
+    overflow-wrap: anywhere;
+  }
+
+  .links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 var(--s-5);
+    margin-top: var(--s-5);
+    border-top: 1px solid var(--line);
+  }
+
+  .links a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: var(--t-small);
+    text-decoration: none;
+  }
+
+  .base {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s-3);
+    margin-top: var(--s-9);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
+  }
+
+  .base a {
+    color: inherit;
+  }
+
+  @media (max-width: 54rem) {
+    .lead,
+    .ways {
+      grid-column: 1 / -1;
+    }
+
+    .ways {
+      margin-top: var(--s-6);
+    }
+  }
+</style>

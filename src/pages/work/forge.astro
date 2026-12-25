@@ -1,0 +1,353 @@
+---
+import 'katex/dist/katex.min.css';
+import CaseLayout from '../../layouts/CaseLayout.astro';
+import Section from '../../components/Section.astro';
+import Shot from '../../components/Shot.astro';
+import Math from '../../components/Math.astro';
+import ArchDiagram from '../../components/ArchDiagram.astro';
+import ForgeBench from '../../components/ForgeBench.astro';
+import DemoBadge from '../../components/DemoBadge.astro';
+import { bySlug } from '../../content/projects';
+
+const project = bySlug('forge');
+const sections = [
+  { id: 'problem', label: 'Problem' },
+  { id: 'constraints', label: 'Constraints' },
+  { id: 'architecture', label: 'Architecture' },
+  { id: 'approach', label: 'Approach' },
+  { id: 'demonstration', label: 'Demonstration' },
+  { id: 'challenges', label: 'Challenges' },
+  { id: 'validation', label: 'Validation' },
+  { id: 'results', label: 'Results' },
+  { id: 'contribution', label: 'Contribution' },
+  { id: 'limitations', label: 'Limitations' },
+  { id: 'source', label: 'Source' },
+];
+
+const requirements = [
+  ['R1', 'Every number on screen comes from the engine or is computed from it', 'a test that forbids random numbers in the interface'],
+  ['R2', 'Same parameters, seed and actions give the same run, bit for bit', 'snapshot and determinism tests'],
+  ['R3', 'Energy in equals energy out plus energy stored', 'an energy meter per flow, compared with the stored energy'],
+  ['R4', 'Each model states its units, assumptions, limits and a reference case', 'the engineering models and validation documents'],
+  ['R5', 'A fault changes a physical parameter, never an output', 'the fault table in the plant'],
+  ['R6', 'Runs with Python, Node and a C++ compiler, nothing else', 'CI on Ubuntu and macOS'],
+  ['R7', 'A slow browser cannot slow or grow the server', 'bounded client queues, tested'],
+];
+
+const parts = [
+  { id: 'engine', name: 'Engine', tech: 'C++20', x: 40, y: 140, w: 210, h: 96, knows: 'Physics, sensors, faults, alarms and time steps.', not: 'Python, JavaScript, wall time and storage.', note: 'One function evaluates the physics. The same call fills the values the sensors read, so readings and equations share one source.' },
+  { id: 'service', name: 'Service', tech: 'Python · FastAPI', x: 375, y: 48, w: 210, h: 96, knows: 'Pacing, persistence, subscribers and HTTP.', not: 'The physics. It only copies the engine version and the signal table into each session.', note: 'Every 50 ms the live loop asks the engine for the simulated time that has passed and publishes one frame of about 2.5 kB. Each client has a queue of four frames, so a slow browser loses frames, not data.' },
+  { id: 'store', name: 'Store', tech: 'SQLite', x: 375, y: 236, w: 210, h: 76, knows: 'Tables and queries: one reading per signal and simulated second, with 10 s, 60 s and 300 s rollups.', not: 'How any value was computed.', note: 'Queries pick the finest resolution that fits the requested number of points and return minimum, mean and maximum, so a spike stays visible at every zoom level.' },
+  { id: 'interface', name: 'Interface', tech: 'TypeScript · React · three.js', x: 710, y: 48, w: 220, h: 96, knows: 'Frames and series.', not: 'How they were computed.', note: 'All machines are built in code, without model files. Objects that move read the newest frame in the render loop and write to the scene directly; React only re-renders for selection and mode changes.' },
+  { id: 'demo', name: 'Browser demo', tech: 'WebAssembly · Web Worker', x: 710, y: 226, w: 220, h: 96, knows: 'The same backend interface the service client implements.', not: 'The service. There is none: the engine itself runs in the page.', note: 'After one simulated hour with a hydraulic leak, the WebAssembly engine and the native one agree in all 59 state values and 32 readings.' },
+];
+
+const links = [
+  { d: 'M375 96H300V170H252', label: 'pybind11', lx: 312, ly: 86 },
+  { d: 'M480 144V234', label: 'readings, events, meters', lx: 480, ly: 194 },
+  { d: 'M585 96H708', label: 'WebSocket, REST', lx: 647, ly: 86 },
+  { d: 'M820 144V224', label: 'same interface', lx: 820, ly: 190, dashed: true },
+  { d: 'M820 322V352H145V238', label: 'embind: the same engine, compiled for the browser', lx: 480, ly: 346 },
+];
+
+const suites = [
+  ['Engine, GCC 13', '99 of 99'],
+  ['Engine, Clang 18', '99 of 99'],
+  ['Engine under ASan and UBSan', '99 of 99, no reports'],
+  ['Engine as WebAssembly, Emscripten 4.0.9', '99 of 99'],
+  ['Service, pytest', '136 of 136, one of them only with a WebAssembly build'],
+  ['Interface logic', '22 of 22'],
+  ['Browser, with axe on five screens', '12 of 12'],
+  ['Browser demo without a service', '3 of 3'],
+];
+
+const references = [
+  ['Integrators', 'exact damped oscillator', 'orders 1.0, 2.0 and 4.0 within 0.05'],
+  ['RK4 stability', 'theoretical limit of 2.785 time constants', 'stable at 2.75, unstable at 2.82'],
+  ['Motor temperatures, six hours', 'closed-form two-node steady state', '0.05 K'],
+  ['Coolant flow', 'intersection of pump and system curve', '1e-6'],
+  ['Pump head', 'catalogue table of a Pedrollo CP 160B, 9 points', '0.83 m, table rounded to 0.5 m'],
+  ['Pump shaft power', 'the same catalogue, 5 points read off the curve', '48 W in 1.6 kW'],
+  ['Vapour pressure', 'steam-table values at 20, 25, 60 and 100 °C', 'within 1 %'],
+  ['Heat exchangers', 'log-mean temperature method, worked example', '1 W in 39.5 kW'],
+  ['Bearing life', 'ISO 281 L10, integrated from new to worn', '1e-9'],
+  ['Throughput', 'feeder rate, and 8.3 s cycle at the bottleneck', '0.03 s'],
+];
+
+const steps = [
+  ['Euler', '2', '0.0138', '4e-05', '3776x'],
+  ['Heun', '2', '0.0143', '7e-08', '2601x'],
+  ['RK4', '1', '0.0196', '2e-10', '710x'],
+  ['RK4, chosen', '2', '0.0143', '4e-09', '1436x'],
+  ['RK4', '5', '0.1746', '2e-07', '3035x'],
+];
+
+const results = [
+  ['Energy balance error over one simulated hour', '4e-9 of the energy that went in'],
+  ['Reference cases from closed forms, standards and hand calculations', '21, all within tolerance'],
+  ['Coolant pump against the manufacturer’s curves', 'head within 0.83 m, power within 48 W, suction head within 0.18 m'],
+  ['Deliberate errors found by the tests', '81 of 82; 14 got through before the missing tests were written'],
+  ['Engine speed', 'about 1600 times real time on one 2.3 GHz core'],
+  ['Experiment 001, two runs of two hours with warm-up', '15 s'],
+  ['3D overview', '206 draw calls, 192,000 triangles per frame with shadows'],
+];
+---
+
+<CaseLayout project={project} sections={sections}>
+  <Section id="problem" number="01" title="Engineering problem">
+    <p>
+      In a production cell the machines depend on one another through heat, oil and material. Without coolant the hydraulic oil gets hot, hot oil leaks more, leakage loads the hydraulic motor, and a hot die stops the press, which backs billets up on the belt. A fault in a small machine can stop a large one an hour later, and nothing on an ordinary dashboard connects the two.
+    </p>
+    <p>
+      FORGE is a study tool for that question. If every machine is modelled from its physics and the couplings are computed, not scripted, how far does one fault travel, and how long does it take?
+    </p>
+    <Shot file="forge-overview.webp" number={1} alt="The FORGE overview after the coolant pump has tripped: billets queue on the belt, the press is held because the die is too hot, and three machines carry warning or alarm marks." caption="The overview, 80 simulated minutes after the pump motor lost its cooling air. Captured from the running application." />
+  </Section>
+
+  <Section id="constraints" number="02" title="Technical constraints">
+    <p>Seven requirements were fixed before the first model was written. Each one is tied to a check that can fail.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Requirements">
+      <table class="data">
+        <thead><tr><th>#</th><th>Requirement</th><th>Checked by</th></tr></thead>
+        <tbody>
+          {requirements.map(([id, text, check]) => <tr><td class="num">{id}</td><td>{text}</td><td class="muted">{check}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">Out of scope: connections to real devices, multiple users, computational fluid dynamics, finite elements and controller tuning.</p>
+  </Section>
+
+  <Section id="architecture" number="03" title="System architecture">
+    <p>One process, one user, one machine. A C++ engine computes the plant, a Python service paces it, stores readings and streams frames, and a browser draws them. Select a part to see what it is allowed to know.</p>
+    <ArchDiagram title="FORGE components" parts={parts} links={links} />
+  </Section>
+
+  <Section id="approach" number="04" title="Implementation approach">
+    <p>
+      The engine holds 25 continuous states: three induction motors with two thermal nodes each, a centrifugal pump and its loop, heat exchangers, a hydraulic accumulator with temperature-dependent leakage, bearing wear and vibration. One fixed-step RK4 at 2 ms integrates all of them. Conveyor, press and robot logic runs between steps with the continuous state frozen, so an event is late by at most one step.
+    </p>
+
+    <h3>Motors</h3>
+    <p>Torque follows the Kloss formula. With constant V/f its shape depends only on the absolute slip speed.</p>
+    <Math label="Kloss torque. T_b is breakdown torque, s the slip speed, s_b the breakdown slip." tex={String.raw`T = \frac{2\,T_b\, s\, s_b}{s^2 + s_b^2}, \qquad s_b = s_r\left(b + \sqrt{b^2 - 1}\right)`} />
+    <p>Each motor has a winding node and a frame node. The fault in experiment 001 lowers one number here, the frame-to-air conductance, and changes nothing else.</p>
+    <Math label="Winding and frame temperatures. G_fa is the conductance the blocked-fan fault reduces." tex={String.raw`\begin{aligned} C_w\,\dot\theta_w &= P_{\text{stator}} + T s - G_{wf}(\theta_w - \theta_f) \\ C_f\,\dot\theta_f &= P_{\text{iron}} + T_{fr}\,\omega + G_{wf}(\theta_w - \theta_f) - G_{fa}(\omega)(\theta_f - \theta_a) - \dot Q_{\text{jacket}} \end{aligned}`} />
+
+    <h3>Coolant pump and loop</h3>
+    <p>Head and shaft power follow the affinity laws, and the water in the pipes has inertia. The pump is a real one: the curves are fitted to the catalogue of a Pedrollo CP 160B.</p>
+    <Math label="Pump head, shaft power and loop flow at speed ratio n." tex={String.raw`H = H_0 n^2 - k_h\,Q\lvert Q\rvert, \qquad P = P_0 n^3 + k_p n^2 Q, \qquad \frac{\rho L}{A}\,\dot Q = \rho g\left[H - (R + R_s)\,Q\lvert Q\rvert\right]`} />
+    <Math label="Cavitation starts when available suction head no longer exceeds what the pump requires." tex={String.raw`NPSH_a = \frac{p_{\text{atm}} - p_v(\theta)}{\rho g} + z - R_s Q^2, \qquad NPSH_r = c_0 n^2 + c_1 \frac{Q^3}{n}`} />
+    <p>The <a href="/lab/#bench-pump">pump bench in the lab</a> solves these two lines for the steady state.</p>
+
+    <h3>Faults and energy</h3>
+    <ul>
+      <li>There are nine kinds of fault. Each changes a physical parameter and never an output, so every symptom has to emerge from the equations.</li>
+      <li>Every heat and power flow is metered inside the engine, so the energy balance of any run can be checked.</li>
+      <li>Engine time is a step counter times the step, never a sum, and noise is a hash of seed, stream and index. A snapshot is a copy of the state’s bytes, and a restored run continues bit for bit.</li>
+    </ul>
+  </Section>
+
+  <Section id="demonstration" number="05" title="Interactive demonstration" wide>
+    <ForgeBench compact />
+    <div class="live-row">
+      <DemoBadge kind="live" note />
+      <a class="btn primary" href="/forge/">Run the engine in your browser <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+  </Section>
+
+  <Section id="challenges" number="06" title="Engineering challenges">
+    <h3 class="first">A perfect energy balance did not mean a correct model</h3>
+    <p>
+      A review found that the pump’s head could be raised without raising its shaft power. The pump then ran at 135 % efficiency while the energy balance still closed, because the books balanced around a wrong term. The curves were fixed and peak efficiency became a test of its own. A conservation check shows that energy is accounted for, not that each model is right.
+    </p>
+    <h3>97 % line coverage, 12 of 15 planted errors missed</h3>
+    <p>
+      To see whether the tests would notice a wrong model, errors were put into the code one at a time. An audit aimed 15 at places that looked untested, and the engine suite missed 12: the trip temperature, both press interlocks and the 140 bar check could be removed, and sensors could be four times too noisy. The missing tests now exist, most of them one step from a prepared state, and the suites find 81 of 82 planted errors.
+    </p>
+    <h3>Sampled power misses the mean</h3>
+    <p>
+      The hydraulic unit switches between 4 and 17 kW. Integrating its power from one reading per second was 2.5 % off over two minutes, more than a tariff would forgive. The energy screen therefore reads the counters the engine already integrates for its balance, copied on every whole simulated minute.
+    </p>
+    <h3>A higher-order integrator did not buy better temperatures</h3>
+    <p>
+      Euler, Heun and RK4 give the same temperatures, because the remaining error comes from events such as a press stroke, which begin up to one step late. What the higher order buys is an energy balance four orders of magnitude tighter, which makes the audit sensitive to mistakes.
+    </p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Step size experiment">
+      <table class="data">
+        <caption>20 simulated minutes from cold, compared with RK4 at 0.25 ms. Speed varies by about 15 % from run to run on the shared machine used.</caption>
+        <thead><tr><th>Method</th><th class="num">Step, ms</th><th class="num">Die error, K</th><th class="num">Energy residual</th><th class="num">Speed</th></tr></thead>
+        <tbody>
+          {steps.map(([method, step, die, residual, speed]) => <tr class:list={{ chosen: method?.includes('chosen') }}><td>{method}</td><td class="num">{step}</td><td class="num">{die}</td><td class="num">{residual}</td><td class="num">{speed}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+  </Section>
+
+  <Section id="validation" number="07" title="Testing and validation">
+    <p>
+      The checks show that the equations are solved correctly and that the code does what the model document says. The coolant pump also follows the published curves of a real pump. No measurement of a real machine was available, so nothing here shows that the plant as a whole behaves like one.
+    </p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Test suites">
+      <table class="data">
+        <caption>From the repository’s validation document, December 2026, two cores of a 2.3 GHz Xeon, Linux, GCC 13, Python 3.13. On 25 December 2026 the service suite was run again for this page: 135 passed and the WebAssembly-only test was skipped.</caption>
+        <thead><tr><th>Suite</th><th>Result</th></tr></thead>
+        <tbody>{suites.map(([suite, result]) => <tr><td>{suite}</td><td class="num">{result}</td></tr>)}</tbody>
+      </table>
+    </div>
+    <h3>Reference cases</h3>
+    <p>Ten of the 21 comparisons with closed forms, standards, a catalogue and hand calculations.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Reference cases">
+      <table class="data">
+        <thead><tr><th>Model</th><th>Compared with</th><th>Agreement</th></tr></thead>
+        <tbody>{references.map(([model, against, agreement]) => <tr><td>{model}</td><td class="muted">{against}</td><td class="num">{agreement}</td></tr>)}</tbody>
+      </table>
+    </div>
+    <h3>Balances</h3>
+    <ul>
+      <li>Energy: over one hour the residual stays near 4e-9 of the energy that went in, and below 1e-6 with four faults and two trips.</li>
+      <li>Billets: fed equals finished plus in the cell at every second for half an hour of overload.</li>
+      <li>Platforms: the WebAssembly engine and the native one agree in all 59 state values and 32 readings after one simulated hour with a hydraulic leak.</li>
+    </ul>
+  </Section>
+
+  <Section id="results" number="08" title="Measured results">
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Table of measured results">
+      <table class="data">
+        <thead><tr><th>Measure</th><th>Result</th></tr></thead>
+        <tbody>{results.map(([measure, result]) => <tr><td>{measure}</td><td>{result}</td></tr>)}</tbody>
+      </table>
+    </div>
+    <p class="muted">Frame rate has not been measured on a real GPU; only software rendering has been tested.</p>
+    <div class="shots">
+      <Shot file="forge-lab.webp" number={2} alt="Scenario lab: a diagram of the machines the fault reached and after how long, a table comparing the healthy run with the faulty one, and six charts." caption="The scenario lab runs the cell twice, with and without the fault: 434 parts instead of 719." />
+      <Shot file="forge-energy.webp" number={3} alt="Energy screen: consumption, peak demand and load factor, demand per interval, shares by machine and the energy balance." caption="Energy, demand and cost, read from the engine’s own counters." />
+    </div>
+    <h3>Every machine, up close</h3>
+    <p>Each one is built from code, without model files, and moves with the simulation. Open one in the live demo to see its readings, or take it apart.</p>
+    <ul class="machines">
+      {
+        [
+          ['forge-cv-101.webp', 'CV-101', 'Belt conveyor', 'Belt conveyor with its drive end in front: gear motor, drum, chain-link belt and side guides.'],
+          ['forge-r-201.webp', 'R-201', 'Loading and unloading robot', 'Robot arm on a floor plate with its upper arm raised and its gripper forward.'],
+          ['forge-pr-301.webp', 'PR-301', 'Forging press', 'Four-column hydraulic press with the ram raised over a round die.'],
+          ['forge-hpu-301-apart.webp', 'HPU-301', 'Hydraulic unit, motor taken apart', 'The hydraulic unit with its motor pulled apart along the shaft: fan cover, fan, end shields, stator windings, rotor, coupling and pump.'],
+          ['forge-p-401-apart.webp', 'P-401', 'Coolant pump, taken apart', 'The coolant pump pulled apart: fan, stator, rotor, bracket, bronze impeller and casing in a line.'],
+          ['forge-ct-401.webp', 'CT-401', 'Dry cooler', 'Dry cooler on legs: finned coil below, large axial fan behind a wire guard on top.'],
+        ].map(([file, tag, name, alt]) => (
+          <li>
+            <a href={`/forge/#/inspect/${tag}`}>
+              <Shot file={file ?? ''} alt={alt ?? ''} caption={name ?? ''} sizes="(max-width: 40rem) 50vw, 20rem" />
+              <span class="label">{tag}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </Section>
+
+  <Section id="contribution" number="09" title="Contribution">
+    <ul>{project.contribution.map((line) => <li>{line}</li>)}</ul>
+  </Section>
+
+  <Section id="limitations" number="10" title="Known limitations">
+    <ul>
+      <li>Only the coolant pump is tied to manufacturer data. Everything else uses typical values, and nothing has been compared with a measurement.</li>
+      <li>The die runs colder than real aluminium forging dies, which are heated. A heated die with a reworked interlock is the next step on the roadmap.</li>
+      <li>Thermal resistances and capacities of the motors, die and oil come from no data sheet, and every trip and delay time follows from them.</li>
+      <li>Bearing and cavitation vibration levels are signal models, not predictions.</li>
+      <li>Heat exchangers react instantly, and the split of the coolant between its branches is fixed.</li>
+      <li>Motors have no electronic overload trip: a jammed belt motor runs at 1.7 times rated current for over ten minutes, where a real drive would stop it much sooner.</li>
+      <li>There is no authentication, so the server only listens on loopback. FORGE is an educational simulation and must not be connected to equipment.</li>
+    </ul>
+  </Section>
+
+  <Section id="source" number="11" title="Source code and documentation">
+    <ul class="doclist">
+      <li><a href={project.repo} rel="noopener">github.com/liltaya/forge</a><span class="muted">source, MIT licence</span></li>
+      {project.docs?.map((doc) => <li><a href={doc.href} rel="noopener">{doc.label}</a></li>)}
+    </ul>
+  </Section>
+</CaseLayout>
+
+<style>
+  .live-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s-4);
+    padding: var(--s-4) clamp(1rem, 2.4vw, 2rem);
+    border: 1px solid var(--cyan);
+    background: var(--cyan-wash);
+  }
+
+  h3.first {
+    margin-top: 0;
+  }
+
+  tr.chosen td {
+    color: var(--cyan);
+  }
+
+  .shots {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(1rem, 2vw, 2rem);
+  }
+
+  .machines {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1rem, 2vw, 2rem);
+    max-width: none !important;
+    padding: 0 !important;
+    list-style: none;
+  }
+
+  .machines li {
+    margin: 0 !important;
+  }
+
+  .machines a {
+    display: grid;
+    gap: var(--s-2);
+    text-decoration: none;
+  }
+
+  .machines a:hover :global(.frame) {
+    border-color: var(--cyan);
+  }
+
+  .doclist {
+    max-width: none !important;
+    padding: 0 !important;
+    list-style: none;
+    border-top: 1px solid var(--line-strong);
+    columns: 2;
+    column-gap: clamp(2rem, 5vw, 5rem);
+  }
+
+  .doclist li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin: 0 !important;
+    padding-block: 0.8rem;
+    border-bottom: 1px solid var(--line);
+    break-inside: avoid;
+  }
+
+  @media (max-width: 40rem) {
+    .shots {
+      grid-template-columns: 1fr;
+    }
+
+    .machines {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .doclist {
+      columns: 1;
+    }
+  }
+</style>

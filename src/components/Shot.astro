@@ -1,0 +1,28 @@
+---
+import { Image } from 'astro:assets';
+import { image } from '../content/projects';
+
+interface Props {
+  file: string;
+  alt: string;
+  caption: string;
+  number?: number;
+  eager?: boolean;
+  sizes?: string;
+}
+
+const { file, alt, caption, number, eager = false, sizes = '(max-width: 62rem) 100vw, 60rem' } = Astro.props;
+const source = image(file);
+const widths = [480, 800, 1200, 1600].filter((width) => width <= source.width);
+if (!widths.includes(source.width) && source.width < 1600) widths.push(source.width);
+---
+
+<figure class="figure">
+  <div class="frame">
+    <Image src={source} widths={widths} sizes={sizes} alt={alt} loading={eager ? 'eager' : 'lazy'} />
+  </div>
+  <figcaption>
+    {number !== undefined && <span class="label">Fig. {number}</span>}
+    <span>{caption}</span>
+  </figcaption>
+</figure>

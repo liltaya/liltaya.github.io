@@ -1,0 +1,427 @@
+---
+// Lab bench 03. FORGE's pump and loop equations at steady state, solved in the browser.
+import DemoBadge from './DemoBadge.astro';
+import { CATALOGUE_HEAD } from '../lib/pump';
+import { linear } from '../lib/chart';
+
+const plot = { width: 640, height: 400, left: 48, right: 16, top: 18, bottom: 40 };
+const sx = linear([0, 260], [plot.left, plot.width - plot.right]);
+const sy = linear([0, 42], [plot.height - plot.bottom, plot.top]);
+const xTicks = [0, 50, 100, 150, 200, 250];
+const yTicks = [0, 10, 20, 30, 40];
+const controls = [
+  { id: 'speed', label: 'Pump speed', min: 40, max: 100, step: 1, value: 100, unit: '% of rated' },
+  { id: 'throttle', label: 'Loop resistance', min: 0.25, max: 6, step: 0.05, value: 1, unit: '× design' },
+  { id: 'strainer', label: 'Suction resistance', min: 1, max: 40, step: 0.5, value: 1, unit: '× design' },
+  { id: 'temperature', label: 'Coolant temperature', min: 20, max: 90, step: 1, value: 30, unit: '°C' },
+];
+const readouts = [
+  { id: 'flow', label: 'Flow', unit: 'L/min' },
+  { id: 'head', label: 'Head', unit: 'm' },
+  { id: 'power', label: 'Shaft power', unit: 'W' },
+  { id: 'efficiency', label: 'Efficiency', unit: '%' },
+  { id: 'margin', label: 'Suction margin', unit: 'm' },
+];
+---
+
+<section class="bench" data-pump-bench aria-labelledby="pump-bench-title">
+  <header class="bench-head">
+    <div>
+      <span class="label"><b>Bench 03</b> · FORGE coolant loop</span>
+      <h2 id="pump-bench-title">Where do the pump and the loop meet?</h2>
+    </div>
+    <DemoBadge kind="model" />
+  </header>
+
+  <p class="bench-intro">
+    A centrifugal pump delivers the flow at which its head curve crosses the head the pipework needs. Slow the pump, throttle the loop, clog the suction strainer or warm the coolant, and the crossing moves. When the suction margin runs out the pump cavitates and loses head.
+  </p>
+
+  <div class="pump-main">
+    <div class="plot">
+      <svg viewBox={`0 0 ${plot.width} ${plot.height}`} role="img" aria-labelledby="pump-plot-title pump-plot-desc" data-plot data-left={plot.left} data-right={plot.width - plot.right} data-top={plot.top} data-bottom={plot.height - plot.bottom}>
+        <title id="pump-plot-title">Head against flow</title>
+        <desc id="pump-plot-desc">The pump curve, the loop curve and their crossing. The readouts beside the chart give the crossing as numbers.</desc>
+        {xTicks.map((tick) => (
+          <g>
+            <line x1={sx(tick)} x2={sx(tick)} y1={plot.top} y2={plot.height - plot.bottom} class="rule" />
+            <text x={sx(tick)} y={plot.height - plot.bottom + 16} text-anchor="middle">{tick}</text>
+          </g>
+        ))}
+        {yTicks.map((tick) => (
+          <g>
+            <line x1={plot.left} x2={plot.width - plot.right} y1={sy(tick)} y2={sy(tick)} class="rule" />
+            <text x={plot.left - 8} y={sy(tick) + 3.5} text-anchor="end">{tick}</text>
+          </g>
+        ))}
+        <text x={plot.width - plot.right} y={plot.height - 6} text-anchor="end">flow, L/min</text>
+        <text x={plot.left} y={plot.top - 6}>head, m</text>
+        <path class="pump-ideal" data-ideal />
+        <path class="pump" data-pump />
+        <path class="system" data-system />
+        <g class="catalogue">
+          {CATALOGUE_HEAD.map(([litres, head]) => <rect x={sx(litres) - 3} y={sy(head) - 3} width="6" height="6" />)}
+        </g>
+        <g data-point class="point">
+          <line data-drop-x class="drop" /><line data-drop-y class="drop" />
+          <circle r="6" />
+        </g>
+      </svg>
+      <ul class="key" aria-label="Legend">
+        <li><i class="k pump"></i>pump head delivered</li>
+        <li><i class="k system"></i>head the loop needs</li>
+        <li><i class="k cat"></i>catalogue points, Pedrollo CP 160B at 60 Hz</li>
+        <li><i class="k ideal"></i>pump head without cavitation</li>
+      </ul>
+    </div>
+
+    <div class="side">
+      <form class="controls" data-controls>
+        {
+          controls.map((control) => (
+            <div class="control">
+              <label for={`pump-${control.id}`}>{control.label}</label>
+              <output for={`pump-${control.id}`} class="num" data-out={control.id}>{control.value} {control.unit}</output>
+              <input id={`pump-${control.id}`} type="range" name={control.id} min={control.min} max={control.max} step={control.step} value={control.value} data-unit={control.unit} />
+            </div>
+          ))
+        }
+        <button type="reset" class="btn">Reset to the cell’s design point</button>
+      </form>
+
+      <dl class="readouts" aria-live="polite">
+        {
+          readouts.map((readout) => (
+            <div>
+              <dt class="label">{readout.label}</dt>
+              <dd><span class="num" data-value={readout.id}>n/a</span> <span class="unit">{readout.unit}</span></dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class="state" data-state role="status"></p>
+    </div>
+  </div>
+
+  <div class="provenance">
+    <span class="label">What this is, and is not</span>
+    <p>
+      The curves are FORGE’s own: <code>H = H₀n² − k_h Q²</code> for the pump, fitted to the manufacturer’s catalogue, a quadratic loop resistance, the Antoine equation for vapour pressure and the engine’s cavitation rule, copied with their parameters from <code>engine/include/forge/models/pump.hpp</code> and <code>engine/src/parameters.cpp</code>. This bench solves them for the steady state only. The engine also integrates the water’s inertia, the motor’s slip and the temperatures over time; none of that is here. At the design point the bench gives the 2 L/s the engine’s parameters were chosen for.
+    </p>
+  </div>
+</section>
+
+<script>
+  import { LITRES_PER_MINUTE, deliveredHead, operatingPoint, pumpHead, systemHead, type Settings } from '../lib/pump';
+  import { formatNumber, linear } from '../lib/chart';
+
+  for (const bench of document.querySelectorAll<HTMLElement>('[data-pump-bench]')) {
+    const svg = bench.querySelector<SVGSVGElement>('[data-plot]');
+    const form = bench.querySelector<HTMLFormElement>('[data-controls]');
+    const state = bench.querySelector<HTMLElement>('[data-state]');
+    if (!svg || !form || !state) continue;
+
+    const sx = linear([0, 260], [Number(svg.dataset.left), Number(svg.dataset.right)]);
+    const sy = linear([0, 42], [Number(svg.dataset.bottom), Number(svg.dataset.top)]);
+    const floor = Number(svg.dataset.bottom);
+    const left = Number(svg.dataset.left);
+    const paths = {
+      ideal: svg.querySelector<SVGPathElement>('[data-ideal]'),
+      pump: svg.querySelector<SVGPathElement>('[data-pump]'),
+      system: svg.querySelector<SVGPathElement>('[data-system]'),
+    };
+    const point = svg.querySelector<SVGGElement>('[data-point]');
+    const dropX = svg.querySelector<SVGLineElement>('[data-drop-x]');
+    const dropY = svg.querySelector<SVGLineElement>('[data-drop-y]');
+
+    const curve = (head: (flow: number) => number): string => {
+      let d = '';
+      for (let litres = 0; litres <= 260; litres += 2) {
+        const value = head(litres / LITRES_PER_MINUTE);
+        if (value < 0 || value > 42) {
+          if (value < 0) break;
+          continue;
+        }
+        d += `${d ? 'L' : 'M'}${sx(litres).toFixed(1)} ${sy(value).toFixed(1)}`;
+      }
+      return d;
+    };
+
+    const read = (): Settings => {
+      const values = new FormData(form);
+      return {
+        speed: Number(values.get('speed')) / 100,
+        throttle: Number(values.get('throttle')),
+        strainer: Number(values.get('strainer')),
+        temperature: Number(values.get('temperature')),
+      };
+    };
+
+    const render = (): void => {
+      const settings = read();
+      for (const input of form.querySelectorAll<HTMLInputElement>('input[type="range"]')) {
+        const output = bench.querySelector<HTMLOutputElement>(`[data-out="${input.name}"]`);
+        if (output) output.textContent = `${input.value} ${input.dataset.unit ?? ''}`;
+      }
+      const at = operatingPoint(settings);
+      paths.ideal?.setAttribute('d', curve((flow) => pumpHead(settings.speed, flow)));
+      paths.pump?.setAttribute('d', curve((flow) => deliveredHead(settings, flow)));
+      paths.system?.setAttribute('d', curve((flow) => systemHead(settings, flow)));
+
+      const x = sx(at.flow * LITRES_PER_MINUTE);
+      const y = sy(at.head);
+      point?.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+      dropX?.setAttribute('y2', String(floor - y));
+      dropY?.setAttribute('x2', String(left - x));
+
+      const set = (id: string, text: string): void => {
+        const target = bench.querySelector<HTMLElement>(`[data-value="${id}"]`);
+        if (target) target.textContent = text;
+      };
+      set('flow', formatNumber(at.flow * LITRES_PER_MINUTE, 0));
+      set('head', formatNumber(at.head, 1));
+      set('power', formatNumber(at.shaftPower, 0));
+      set('efficiency', formatNumber(at.efficiency * 100, 0));
+      set('margin', formatNumber(at.margin, 1));
+
+      const cavitating = at.cavitation > 0;
+      bench.classList.toggle('cavitating', cavitating);
+      state.textContent = cavitating
+        ? `Cavitating: ${formatNumber(at.cavitation * 100, 0)} % of the way to fully developed. The pump needs ${formatNumber(at.npshRequired, 1)} m of suction head and has ${formatNumber(at.npshAvailable, 1)} m.`
+        : `No cavitation. The pump needs ${formatNumber(at.npshRequired, 1)} m of suction head and has ${formatNumber(at.npshAvailable, 1)} m.`;
+    };
+
+    form.addEventListener('input', render);
+    form.addEventListener('reset', () => requestAnimationFrame(render));
+    render();
+  }
+</script>
+
+<style>
+  .bench {
+    display: grid;
+    gap: var(--s-5);
+    padding: clamp(1rem, 2.4vw, 2rem);
+    border: 1px solid var(--line);
+    background: var(--obsidian);
+  }
+
+  .bench-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: start;
+    gap: var(--s-4);
+    padding-bottom: var(--s-4);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .bench-head h2 {
+    font-stretch: 100%;
+    line-height: 1.2;
+    letter-spacing: -0.012em;
+    margin-top: var(--s-2);
+    font-size: var(--t-h3);
+  }
+
+  .bench-intro {
+    max-width: var(--measure);
+    color: var(--muted);
+  }
+
+  .pump-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: start;
+  }
+
+  .plot svg {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    background: var(--graphite);
+  }
+
+  .plot text {
+    font-family: var(--mono);
+    font-size: 10px;
+    fill: var(--muted);
+  }
+
+  .rule {
+    stroke: var(--line);
+  }
+
+  .plot path {
+    fill: none;
+    stroke-linejoin: round;
+  }
+
+  .pump {
+    stroke: var(--cyan);
+    stroke-width: 2;
+  }
+
+  .pump-ideal {
+    stroke: var(--cyan);
+    stroke-opacity: 0.45;
+    stroke-width: 1;
+    stroke-dasharray: 3 4;
+  }
+
+  .system {
+    stroke: var(--text);
+    stroke-width: 1.5;
+  }
+
+  .catalogue rect {
+    fill: var(--graphite);
+    stroke: var(--muted);
+  }
+
+  .point circle {
+    fill: var(--obsidian);
+    stroke: var(--cyan);
+    stroke-width: 2;
+  }
+
+  .cavitating .point circle {
+    stroke: var(--amber);
+    fill: var(--amber);
+  }
+
+  .drop {
+    stroke: var(--text);
+    stroke-opacity: 0.4;
+    stroke-dasharray: 2 3;
+  }
+
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-5);
+    margin-top: var(--s-3);
+    font-size: var(--t-small);
+    color: var(--muted);
+  }
+
+  .key li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .k {
+    width: 1.25rem;
+    height: 0;
+    border-top: 2px solid var(--cyan);
+  }
+
+  .k.system {
+    border-color: var(--text);
+  }
+
+  .k.ideal {
+    border-top: 1px dashed var(--cyan);
+  }
+
+  .k.cat {
+    width: 0.45rem;
+    height: 0.45rem;
+    border: 1px solid var(--muted);
+  }
+
+  .side {
+    display: grid;
+    gap: var(--s-5);
+  }
+
+  .controls {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  .control {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 0 var(--s-3);
+  }
+
+  .control label {
+    font-size: 0.9375rem;
+  }
+
+  .control output {
+    font-size: var(--t-small);
+    color: var(--cyan);
+  }
+
+  .control input {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 2.75rem;
+    margin: 0;
+    accent-color: var(--cyan);
+    cursor: pointer;
+  }
+
+  .controls .btn {
+    justify-self: start;
+  }
+
+  .readouts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+    gap: 0 var(--s-5);
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .readouts > div {
+    padding-block: var(--s-3);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .readouts dd {
+    margin-top: 0.2rem;
+  }
+
+  .readouts .num {
+    font-size: 1.625rem;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .readouts .unit {
+    font-family: var(--mono);
+    font-size: var(--t-micro);
+    color: var(--muted);
+  }
+
+  .state {
+    font-size: var(--t-small);
+    line-height: 1.5;
+    color: var(--muted);
+    min-height: 3em;
+  }
+
+  .cavitating .state {
+    color: var(--amber);
+  }
+
+  .provenance {
+    display: grid;
+    gap: var(--s-3);
+    font-size: var(--t-small);
+    line-height: 1.55;
+    color: var(--muted);
+    max-width: 84ch;
+  }
+
+  @media (max-width: 58rem) {
+    .pump-main {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,238 @@
+---
+// A 3D view with a still image underneath. The image is what everyone gets first; the
+// WebGL scene is loaded afterwards on capable desktops, or on request on small screens.
+import type { StageOptions } from '../scene/stage';
+import { demoKinds } from '../lib/site';
+
+interface Props {
+  poster: string;
+  alt: string;
+  options: StageOptions;
+  eager?: boolean;
+  badge?: boolean;
+  /** Width and height of the stage, which the poster was captured at. */
+  ratio?: [number, number];
+  class?: string;
+}
+
+const { poster, alt, options, eager = false, badge = true, ratio = [16, 10], class: className } = Astro.props;
+---
+
+<div class:list={['stage', className]} data-stage data-options={JSON.stringify(options)} data-state="poster" style={`aspect-ratio:${ratio[0]} / ${ratio[1]}`}>
+  <img
+    class="poster"
+    src={`/posters/${poster}.webp`}
+    srcset={`/posters/${poster}-800.webp 800w, /posters/${poster}.webp 1600w`}
+    sizes="(max-width: 54rem) 100vw, 55vw"
+    width="1600"
+    height={Math.round((1600 * ratio[1]) / ratio[0])}
+    alt={alt}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : undefined}
+    decoding="async"
+  />
+  <canvas tabindex="-1" aria-label={`${alt} Drag, or focus and use the arrow keys, to turn the model.`}></canvas>
+  <div class="labels" data-labels aria-hidden="true"></div>
+  <div class="tools no-print">
+    {badge && <span class="badge label" title={demoKinds.illustration.note}>{demoKinds.illustration.label}</span>}
+    <button type="button" class="tool" data-load hidden>Load 3D model</button>
+    <button type="button" class="tool" data-pause aria-pressed="false" hidden>Pause motion</button>
+  </div>
+</div>
+
+<script>
+  import type { StageHandle, StageOptions } from '../scene/stage';
+
+  interface NetworkInformation {
+    saveData?: boolean;
+  }
+
+  const params = new URLSearchParams(location.search);
+  const capture = params.has('capture');
+  const nav = navigator as Navigator & { connection?: NetworkInformation; deviceMemory?: number };
+  const constrained =
+    matchMedia('(max-width: 46rem)').matches || nav.connection?.saveData === true || (nav.deviceMemory ?? 8) < 4;
+  const handles: StageHandle[] = [];
+
+  function supportsWebGL(): boolean {
+    try {
+      const probe = document.createElement('canvas');
+      return Boolean(probe.getContext('webgl2') ?? probe.getContext('webgl'));
+    } catch {
+      return false;
+    }
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-stage]')) {
+    const loadButton = root.querySelector<HTMLButtonElement>('[data-load]');
+    const pauseButton = root.querySelector<HTMLButtonElement>('[data-pause]');
+    const canvas = root.querySelector('canvas');
+    let started = false;
+
+    const activate = async (): Promise<void> => {
+      if (started) return;
+      started = true;
+      if (loadButton) loadButton.hidden = true;
+      if (!supportsWebGL()) {
+        root.dataset.state = 'static';
+        return;
+      }
+      try {
+        const options = JSON.parse(root.dataset.options ?? '{}') as StageOptions;
+        if (capture) options.freezeAt = Number(params.get('capture')) || 2.2;
+        const { mountStage } = await import('../scene/stage');
+        const handle = mountStage(root, options);
+        handles.push(handle);
+        if (canvas) canvas.tabIndex = 0;
+        if (pauseButton && !capture && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          pauseButton.hidden = false;
+          pauseButton.addEventListener('click', () => {
+            const paused = pauseButton.getAttribute('aria-pressed') !== 'true';
+            pauseButton.setAttribute('aria-pressed', String(paused));
+            pauseButton.textContent = paused ? 'Resume motion' : 'Pause motion';
+            handle.setPaused(paused);
+          });
+        }
+      } catch (error) {
+        console.warn('3D view unavailable, keeping the still image.', error);
+        root.dataset.state = 'static';
+      }
+    };
+
+    if (params.get('3d') === 'off') {
+      root.dataset.state = 'static';
+    } else if (constrained && !capture) {
+      if (loadButton) {
+        loadButton.hidden = false;
+        loadButton.addEventListener('click', () => void activate(), { once: true });
+      }
+    } else {
+      const watcher = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          watcher.disconnect();
+          if ('requestIdleCallback' in window && !capture) requestIdleCallback(() => void activate(), { timeout: 2000 });
+          else void activate();
+        },
+        { rootMargin: '200px' },
+      );
+      watcher.observe(root);
+    }
+  }
+
+  addEventListener('pagehide', () => {
+    for (const handle of handles.splice(0)) handle.dispose();
+  });
+</script>
+
+<style>
+  .stage {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .poster,
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .poster {
+    object-fit: contain;
+    transition: opacity 0.6s var(--ease);
+  }
+
+  canvas {
+    opacity: 0;
+    transition: opacity 0.6s var(--ease);
+    touch-action: pan-y;
+    cursor: grab;
+  }
+
+  .stage[data-drag] canvas {
+    cursor: grabbing;
+  }
+
+  .stage[data-state='live'] canvas {
+    opacity: 1;
+  }
+
+  .stage[data-state='live'] .poster {
+    opacity: 0;
+  }
+
+  .labels {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.6s var(--ease) 0.3s;
+  }
+
+  .stage[data-state='live'] .labels {
+    opacity: 1;
+  }
+
+  .stage :global(.stage-label) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 0 0 0.3rem 0.6rem;
+    margin-top: -1.5rem;
+    border-left: 1px solid var(--cyan);
+    font-family: var(--mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.08em;
+    line-height: 1.3;
+    text-transform: uppercase;
+    color: var(--text);
+    white-space: nowrap;
+    transition: opacity 0.25s var(--ease);
+    will-change: transform;
+  }
+
+  .tools {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3);
+  }
+
+  .badge {
+    padding: 0.35rem 0;
+  }
+
+  .tool {
+    min-height: 2.75rem;
+    padding: 0 0.85rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    background: rgb(8 9 11 / 0.7);
+    font-family: var(--mono);
+    font-size: var(--t-micro);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .tool:hover,
+  .tool[aria-pressed='true'] {
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  @media (max-width: 46rem) {
+    .stage :global(.stage-label) {
+      display: none;
+    }
+  }
+</style>

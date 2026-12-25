@@ -1,0 +1,61 @@
+---
+import { demoKinds, type DemoKind } from '../lib/site';
+
+interface Props {
+  kind: DemoKind;
+  note?: boolean;
+}
+
+const { kind, note = false } = Astro.props;
+const entry = demoKinds[kind];
+---
+
+<p class:list={['demo-badge', kind]}>
+  <span class="dot" aria-hidden="true"></span>
+  <span class="label">{entry.label}</span>
+  {note && <span class="note">{entry.note}</span>}
+</p>
+
+<style>
+  .demo-badge {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.7rem;
+  }
+
+  .dot {
+    flex: none;
+    align-self: center;
+    width: 0.5rem;
+    height: 0.5rem;
+    border: 1px solid var(--cyan);
+  }
+
+  .live .dot {
+    background: var(--cyan);
+  }
+
+  .recorded .dot {
+    border-color: var(--amber);
+    background: var(--amber);
+  }
+
+  .model .dot {
+    border-color: var(--cyan);
+    background: linear-gradient(135deg, var(--cyan) 50%, transparent 50%);
+  }
+
+  .illustration .dot {
+    border-color: var(--muted);
+  }
+
+  .label {
+    color: var(--text);
+  }
+
+  .note {
+    font-size: var(--t-small);
+    color: var(--muted);
+  }
+</style>

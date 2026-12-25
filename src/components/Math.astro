@@ -1,0 +1,45 @@
+---
+// Typeset at build time with KaTeX. No script reaches the browser; MathML carries the
+// formula to screen readers.
+import katex from 'katex';
+
+interface Props {
+  tex: string;
+  block?: boolean;
+  label?: string;
+}
+
+const { tex, block = true, label } = Astro.props;
+const html = katex.renderToString(tex, { displayMode: block, throwOnError: true, output: 'htmlAndMathml', strict: 'error' });
+---
+
+{
+  block ? (
+    <figure class="eq">
+      <div class="eq-body" set:html={html} tabindex="0" role="group" aria-label={label ?? 'Equation'} />
+      {label && <figcaption class="label">{label}</figcaption>}
+    </figure>
+  ) : (
+    <span set:html={html} />
+  )
+}
+
+<style>
+  .eq {
+    margin: var(--s-5) 0;
+    padding: var(--s-4) var(--s-5);
+    border-left: 1px solid var(--cyan);
+    background: var(--graphite);
+  }
+
+  .eq-body {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.35rem;
+    font-size: 1.05em;
+  }
+
+  .eq figcaption {
+    margin-top: var(--s-2);
+  }
+</style>
