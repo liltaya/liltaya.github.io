@@ -29,9 +29,16 @@ import { site } from '../lib/site';
 
 <style>
   .foot {
-    border-top: 1px solid var(--line);
     padding-block: var(--s-10) var(--s-6);
-    background: var(--graphite);
+    background:
+      radial-gradient(90% 120% at 85% 0%, rgb(61 91 255 / 0.55), transparent 60%),
+      linear-gradient(180deg, #0a1036, #080d2b);
+    color: #f6f3ec;
+    --text: #f6f3ec;
+    --muted: #aab4de;
+    --cyan: #9fb6ff;
+    --line: rgb(246 243 236 / 0.14);
+    --line-strong: rgb(246 243 236 / 0.28);
   }
 
   .lead {
@@ -50,10 +57,11 @@ import { site } from '../lib/site';
 
   .email {
     display: inline-block;
-    font-family: var(--mono);
-    font-size: clamp(1.125rem, 0.9rem + 1vw, 1.5rem);
-    color: var(--cyan);
-    text-decoration-color: rgb(84 214 255 / 0.4);
+    font-family: var(--serif);
+    font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
+    line-height: 1.1;
+    color: var(--text);
+    text-decoration-color: var(--accent);
     overflow-wrap: anywhere;
   }
 
@@ -70,8 +78,7 @@ import { site } from '../lib/site';
     align-items: center;
     min-height: 2.75rem;
     border-bottom: 1px solid var(--line);
-    font-family: var(--mono);
-    font-size: var(--t-small);
+    font-size: 0.9375rem;
     text-decoration: none;
   }
 

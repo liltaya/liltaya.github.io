@@ -22,6 +22,7 @@
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.2.0",
     "@fontsource-variable/jetbrains-mono": "^5.2.0",
+    "@fontsource/instrument-serif": "^6.0.0",
     "astro": "^5.0.0",
     "katex": "^0.16.0",
     "rehype-katex": "^7.0.1",

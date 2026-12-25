@@ -2,6 +2,7 @@ export const pages = [
   '/',
   '/work/',
   '/work/forge/',
+  '/work/aero/',
   '/work/buildscope/',
   '/work/construction-dashboard/',
   '/work/data-platform/',

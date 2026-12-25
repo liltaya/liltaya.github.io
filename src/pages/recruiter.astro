@@ -24,7 +24,7 @@ const coursework = [
 ];
 ---
 
-<Base title="Recruiter view" description={`${site.name}: education, skills, strongest projects, experience and availability on one printable page.`} type="profile">
+<Base title="Recruiter view" description={`${site.name}: education, skills, strongest projects, experience and availability on one printable page.`} type="profile" theme="light">
   <div class="wrap sheet">
     <header class="top">
       <div>
@@ -115,7 +115,7 @@ const coursework = [
   .sheet {
     display: grid;
     gap: var(--s-7);
-    padding-block: var(--s-8) var(--s-10);
+    padding-block: calc(var(--nav-h) + var(--s-6)) var(--s-10);
   }
 
   .top {
@@ -128,7 +128,7 @@ const coursework = [
 
   h1 {
     margin-block: var(--s-3) var(--s-2);
-    font-size: clamp(2.25rem, 1.6rem + 3vw, 4rem);
+    font-size: clamp(2.75rem, 1.8rem + 4vw, 5rem);
   }
 
   .role {
@@ -160,8 +160,10 @@ const coursework = [
   }
 
   .quick dd.num {
-    font-size: 1.5rem;
-    color: var(--cyan);
+    font-family: var(--serif);
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--text);
   }
 
   h2.label {
@@ -202,9 +204,9 @@ const coursework = [
   }
 
   .p-name {
+    font-family: var(--serif);
     font-size: var(--t-h3);
-    font-weight: 560;
-    letter-spacing: -0.012em;
+    letter-spacing: -0.008em;
   }
 
   .stack,

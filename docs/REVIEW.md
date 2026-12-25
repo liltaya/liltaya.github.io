@@ -2,17 +2,32 @@
 
 ## Direction
 
-The site is laid out like an engineering drawing set, not a brochure: a near-black sheet, hairline rules, a twelve-column grid, small monospaced annotations, and one accent colour.
+Version 3 replaces the drafting-sheet look of version 2, which read as correct and cold. The reference was a biotech site with one cinematic, scroll-driven story: deep colour, a serif headline, glass lenses, pill navigation. This site borrows that structure and builds it from its own material.
 
 | Element | Rule |
 |---|---|
-| Colour | Obsidian `#08090B` page, graphite `#111318` panels, `#191C22` raised surfaces, `#F2F4F8` text, `#9299A6` secondary text. Cyan `#54D6FF` marks what can be acted on and what is live. Amber `#F2A93B` is reserved for heat, faults and failures, and is used nowhere else. |
-| Type | Instrument Sans for headings and text, narrowed on its width axis for display sizes. JetBrains Mono for numbers, units, tags, code and labels. One scale in `src/styles/tokens.css`. |
-| Shape | Square corners, 1 px rules, no shadows, no gradients except the mask that keeps the hero's grid away from its text. |
-| Motion | The 3D models, a playhead, and 0.15 to 0.6 s transitions. Nothing moves on scroll. |
-| Honesty | Every interactive piece carries one of four labels: live computational system, simplified interactive model, recorded data, illustrative visualization. |
+| Structure | The home page opens on one pinned screen. Scrolling turns a carousel of the seven project models, one project per screen, and a rail of names at the bottom reaches any of them in one step. Nothing has to be opened to see the next project. |
+| Colour | Deep navy `#080D2B` to cobalt, bone `#F6F3EC` text, coral `#FF6A3D` for the one primary action. Each project has its own pair of tones, and the background moves between them with the scroll. Light sections use bone paper and navy ink. |
+| Type | Instrument Serif for headlines and project names, Instrument Sans for text, JetBrains Mono only for data inside the benches. |
+| Shape | Pills for navigation and buttons, large radii on panels, and a glass lens behind every model. |
+| Motion | The carousel, the camera's descent from an overview to eye level, cross-fading text, and a slight response to the pointer. Scrolling is the browser's own; nothing is hijacked or snapped. |
+| Honesty | Unchanged: every interactive piece carries one of four labels, and the models are labelled illustrative. |
+| Fallbacks | With reduced motion, or without JavaScript, the same screens are ordinary sections one after another, each with a still image. Phones get still images and load the 3D on request. |
 
-Left out on purpose: custom cursors, scroll hijacking, loading screens, particle fields, glass panels, cards with rounded corners, and anything decorative that does not carry information.
+## What changed after the first review of version 3
+
+| Finding | Outcome |
+|---|---|
+| The page jumped when the script turned the stacked layout into the pinned one (layout shift 0.68 on mobile) | The pinned layout is applied by CSS from the first paint; shift is now 0 |
+| In the overview the models were lost in fog and sat behind the headline | Fog distances follow the camera; the ring sits in the lower half of the screen |
+| Neighbouring models showed at the edges of a settled project screen and ran under its text | The carousel is wider, and a model shrinks away as it leaves the front |
+| Long project names ran over the model | Names longer than eleven characters are set smaller on two lines |
+| White text sat on the pale end of the gradient | The gradient stays dark once a project is on screen |
+| Desktop blocking time near one second under software rendering | Models are built one per task, resolution starts low and climbs only when frames are fast; now 220 to 500 ms in that environment |
+| Still open | On the home page, text of projects that are not in front is hidden from assistive technology until they are reached; the rail names every project and links to it |
+| Still open | The carousel has not been seen on a real GPU or a real phone |
+
+The review of version 2 follows. Its findings about content, accuracy and accessibility still apply; its colour and type rules do not.
 
 ## Review from five positions
 

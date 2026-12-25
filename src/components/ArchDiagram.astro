@@ -110,6 +110,8 @@ const { title, parts, links, width = 960, height = 380, initial = parts[0]?.id }
     width: 100%;
     min-width: 38rem;
     border: 1px solid var(--line);
+    border-radius: var(--r-s);
+    overflow: hidden;
     background:
       linear-gradient(to right, var(--line) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem,
       linear-gradient(to bottom, var(--line) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem,
@@ -151,7 +153,7 @@ const { title, parts, links, width = 960, height = 380, initial = parts[0]?.id }
     gap: 0.2rem;
     padding: 0.5rem 0.85rem;
     border: 1px solid var(--line-strong);
-    border-radius: 0;
+    border-radius: 0.75rem;
     background: var(--obsidian);
     text-align: left;
     cursor: pointer;
@@ -166,7 +168,7 @@ const { title, parts, links, width = 960, height = 380, initial = parts[0]?.id }
 
   .part[aria-pressed='true'] {
     border-color: var(--cyan);
-    background: #0b1a20;
+    background: var(--surface);
   }
 
   .part-name {

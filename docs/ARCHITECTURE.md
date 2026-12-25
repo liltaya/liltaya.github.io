@@ -10,7 +10,7 @@
 | Types | TypeScript strict, `noUncheckedIndexedAccess` | Recorded data is indexed by time; unchecked indexing would hide gaps. | `src/scene/models.js` stays JavaScript with a declaration file, to keep the model code unchanged. |
 | Data | Recorded JSON in `src/data/`, imported at build time | No backend. The numbers on screen are the projects' own output. | Datasets must be re-recorded by hand when a project changes. |
 | Maths | KaTeX at build time | Formulas arrive as HTML and MathML. No script. | KaTeX's stylesheet and fonts load on case-study pages. |
-| Fonts | Instrument Sans and JetBrains Mono, self-hosted variable files | Instrument Sans is also FORGE's interface typeface. Its width axis gives a condensed display cut without a second family. | Two font requests, both preloaded. |
+| Fonts | Instrument Serif for display, Instrument Sans for text, JetBrains Mono for data | Instrument Sans is also FORGE's interface typeface, and the serif is its companion. | Three font files; the serif and the sans are preloaded. |
 | Hosting | GitHub Pages, as before | Nothing here needs a server. | None. |
 
 Not used, and why: GSAP or Motion (the only animation is CSS transitions, the 3D loop and one playhead), Zustand (no state is shared between components), Web Workers (nothing on the site computes for longer than a frame; the pump bench solves one bisection per input event), WebGPU (the scenes are a few hundred draw calls of flat-shaded primitives).
@@ -29,7 +29,7 @@ Every fact about a project lives in `src/content/projects.ts`. Pages read from i
 
 ## The 3D stage
 
-`src/components/ModelStage.astro` puts a still image on the page and decides whether to start WebGL. `src/scene/stage.ts` does the drawing.
+There are two scenes. On the home page, `src/components/Experience.astro` pins one screen and turns the scroll position into two numbers, how far the camera has come down and which project is in front, and `src/scene/showcase.ts` draws all seven models on one ring from those numbers. The scene never reads the scroll itself. On case studies, `src/components/ModelStage.astro` puts a still image on the page and `src/scene/stage.ts` draws one model on a turntable. Both follow the rules below.
 
 | Concern | What the code does |
 |---|---|
@@ -37,14 +37,15 @@ Every fact about a project lives in `src/content/projects.ts`. Pages read from i
 | Phones and constrained devices | Below 46 rem of width, with Save-Data, or with less than 4 GB of device memory, the 3D view loads only when "Load 3D model" is pressed. |
 | No WebGL | The stage stays on the still image. The same happens with `?3d=off`, which the tests use. |
 | Demand rendering | The loop runs only while the stage is on screen and the tab is visible. With reduced motion it draws single frames in response to input. |
-| Adaptive resolution | The pixel ratio starts at the device's, up to 2. After a run of slow frames it steps down to as low as 0.6, and back up after a long run of fast ones. |
-| Shaders | Compiled with `compileAsync` before the first frame, so compilation does not block input where the browser supports parallel compilation. |
+| Adaptive resolution | The carousel starts at a pixel ratio of 0.75 while it fades in and climbs to the device's, up to 2, only if frames are fast. After slow frames it steps down to as low as 0.6 and stays there. |
+| Start-up | The carousel builds one model per task, then compiles shaders with `compileAsync` before the first frame, so no single task holds the page for long. |
 | Geometry | The models are built from boxes and cylinders in code. Repeated parts (run-matrix tiles, turntable ticks) are instanced. Materials are cached by colour. No model or texture files are downloaded. |
 | Lighting | One hemisphere light, two directional lights and one point light at the die. No shadow maps. |
 | Context loss | `webglcontextlost` is handled: the loop stops and the still image returns. `webglcontextrestored` resumes. |
 | Disposal | On `pagehide` every geometry, material and texture is disposed and the renderer released. |
 | Input | Drag to turn. With the canvas focused, arrow keys turn and tilt and Home resets. Touch drags turn horizontally and leave vertical scrolling alone. |
-| Motion control | A "Pause motion" button on every moving stage. |
+| Motion control | A "Pause motion" button on every moving scene. |
+| No layout jump | The pinned layout of the home page is plain CSS under `prefers-reduced-motion: no-preference`, applied before any script runs. |
 
 Not implemented because nothing needs them: level-of-detail switching, texture or geometry compression (there are no downloaded assets), off-screen canvases.
 
@@ -56,7 +57,7 @@ Not implemented because nothing needs them: level-of-detail switching, texture o
 | 02 Run history | Recorded data | `scripts/data/export_buildscope.py` renames and rounds the JSON of BuildScope's two dashboard endpoints, served from its built-in demo history | Selecting a run; laying out stage bars from recorded durations and the dependency graph |
 | 03 Operating point | Simplified interactive model | `src/lib/pump.ts` copies the equations and parameters of FORGE's pump model, steady state only | One bisection per input event |
 | 04 Live engine | Live computational system | The FORGE engine compiled to WebAssembly, in `public/forge/` | The whole simulation, in a Web Worker |
-| Every 3D model | Illustrative visualization | Drawn by hand in code | Animation only |
+| Every 3D model, AERO's included | Illustrative visualization | Drawn by hand in code | Animation only |
 
 `tests/unit/pump.test.ts` holds the simplified model to the engine's documented behaviour: the closed-form steady flow, about 2 L/s at the design point, every catalogue head point within 0.83 m, the affinity laws, and steam-table vapour pressures within 1 %.
 
@@ -68,7 +69,8 @@ Not implemented because nothing needs them: level-of-detail switching, texture o
 - Primary controls are at least 44 px tall; no control is smaller than 24 px in either direction.
 - State is never shown by colour alone: machines carry "CHANGED", "WARNING" or "ALARM" in text, and failed stages are named in each run's accessible label.
 - Motion: nothing moves under `prefers-reduced-motion` unless the visitor presses Play.
-- axe runs on all eleven pages at WCAG 2.2 AA in `tests/e2e/a11y.spec.ts`.
+- axe runs on all twelve pages at WCAG 2.2 AA in `tests/e2e/a11y.spec.ts`.
+- With reduced motion the home page is not pinned: every project is an ordinary section with a still image.
 
 ## Search and sharing
 

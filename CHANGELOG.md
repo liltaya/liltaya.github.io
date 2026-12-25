@@ -1,5 +1,32 @@
 # Changelog
 
+## 3.0.0, unreleased (branch `portfolio-3`)
+
+A redesign of version 2, which was live for a few minutes and read as cold. Not deployed.
+
+### Added
+
+- A pinned home screen that shows every project without leaving it. Scrolling turns a 3D carousel of the project models from one to the next; a rail of names reaches any project in one step, and the arrow keys move along it.
+- A camera that starts above the whole carousel under the headline and comes down to the first project as the page scrolls.
+- A background that moves between each project's own pair of tones.
+- AERO, a seventh project: a case study of its first milestone with the solver's own figures, and a wind-tunnel model for the carousel.
+- A light theme, used on the recruiter view, the notes and the lower half of the home page.
+
+### Changed
+
+- Palette, type and shape: navy to cobalt with a coral accent, Instrument Serif headlines, pill navigation and buttons, a glass lens behind every model.
+- The project models are back in their original colours.
+- Case studies open on a band in the project's own tones.
+
+### Kept
+
+- All content, the lab benches, the recruiter view, every test, and the fallbacks: still images without WebGL or on phones, ordinary sections with reduced motion.
+
+### Known limitations
+
+- On a machine without a GPU the desktop home page scores 79 to 92 on Lighthouse performance, below the 95 target, because of the carousel's start-up. See `docs/PERFORMANCE.md`.
+- AERO's numbers are quoted from its repository and were not re-run for this site.
+
 ## 2.0.0, unreleased (branch `portfolio-2`)
 
 A rebuild of the site on Astro. Not deployed.

@@ -57,7 +57,7 @@ export interface StageHandle {
   setPaused(paused: boolean): void;
 }
 
-const OBSIDIAN = 0x08090b;
+const OBSIDIAN = 0x0a0f33;
 const MAX_DPR = 2;
 
 function floorGrid(): LineSegments {
@@ -69,11 +69,11 @@ function floorGrid(): LineSegments {
   }
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new Float32BufferAttribute(points, 3));
-  const material = new LineBasicMaterial({ color: 0x54d6ff, transparent: true, opacity: 0.13, depthWrite: false });
+  const material = new LineBasicMaterial({ color: 0x9fb6ff, transparent: true, opacity: 0.18, depthWrite: false });
   return new LineSegments(geometry, material);
 }
 
-function disposeTree(root: Group | Scene): void {
+export function disposeTree(root: Group | Scene): void {
   const seen = new Set<Material | Texture | BufferGeometry>();
   root.traverse((node) => {
     const mesh = node as Mesh;
@@ -105,7 +105,7 @@ export function mountStage(root: HTMLElement, options: StageOptions): StageHandl
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setClearColor(OBSIDIAN, 0);
   renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.3;
+  renderer.toneMappingExposure = 1.12;
 
   // Slow machines, software renderers included, may go below one device pixel per pixel.
   const minDpr = 0.6;
@@ -116,11 +116,11 @@ export function mountStage(root: HTMLElement, options: StageOptions): StageHandl
   scene.fog = new Fog(OBSIDIAN, 13, 30);
   const camera = new PerspectiveCamera(30, 1, 0.5, 80);
 
-  scene.add(new HemisphereLight(0xdbe6ff, 0x1a1f29, 1.7));
-  const key = new DirectionalLight(0xffffff, 3.1);
+  scene.add(new HemisphereLight(0xffffff, 0x2a3aa0, 1.35));
+  const key = new DirectionalLight(0xffffff, 2.5);
   key.position.set(-6, 9, 6);
   scene.add(key);
-  const rim = new DirectionalLight(new Color(0x54d6ff), 1.6);
+  const rim = new DirectionalLight(new Color(0xff6a3d), 1.3);
   rim.position.set(8, 4, -10);
   scene.add(rim);
 
@@ -139,7 +139,7 @@ export function mountStage(root: HTMLElement, options: StageOptions): StageHandl
     models.push(model);
     if (entry.key === 'forge') {
       // Warm light from the die, so the press reads as the hot part of the cell.
-      const glow = new PointLight(0xf2a93b, 5, 5, 1.6);
+      const glow = new PointLight(0xff7a45, 3, 5, 1.6);
       glow.position.set(0, 1.25, 0.2);
       model.group.add(glow);
     }
@@ -211,7 +211,7 @@ export function mountStage(root: HTMLElement, options: StageOptions): StageHandl
   function adapt(delta: number): void {
     // Lower the pixel ratio after a run of slow frames, raise it again after a long run of fast ones.
     if (delta > 0.028) {
-      slowFrames += 1;
+      slowFrames += delta > 0.055 ? 9 : 1;
       fastFrames = 0;
     } else if (delta < 0.014) {
       fastFrames += 1;

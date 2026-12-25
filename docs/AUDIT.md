@@ -15,8 +15,8 @@ Done on 25 December 2026, before any code was written. Every public repository o
 
 ## What was not found
 
-- **AERO does not exist.** There is no repository, branch or document for a fluid dynamics project, so the site has no AERO page and no airflow imagery.
-- **No high-performance computing work.** Nothing in the repositories supports that description, so the positioning does not use it.
+- **AERO did not exist at the time of the audit.** `liltaya/aero` was published later the same day with a 2D lattice Boltzmann solver and six validation cases, and no interface. The site presents it as a first milestone, with the repository's own figures and numbers; they were not re-run for this site.
+- **No high-performance computing work.** Nothing in the repositories supports that description, so the positioning does not use it. AERO reports one throughput measurement and calls it a first measurement only.
 - **Contribution statements.** The contribution sections repeat only what a repository, the previous site or the résumé already states.
 - **No LinkedIn or email verification was possible** beyond the fact that both appear on the previous site, the profile README and the résumé.
 

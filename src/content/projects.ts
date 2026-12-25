@@ -12,7 +12,7 @@ export function image(name: string): ImageMetadata {
   return hit[1].default;
 }
 
-export type ModelKey = 'forge' | 'buildscope' | 'construction' | 'platform' | 'robot' | 'virus';
+export type ModelKey = 'forge' | 'aero' | 'buildscope' | 'construction' | 'platform' | 'robot' | 'virus';
 
 export interface Shot {
   file: string;
@@ -40,6 +40,10 @@ export interface Project {
   flagship: boolean;
   cover: string;
   metrics: { value: string; label: string }[];
+  /** Three short facts for the home page showcase. */
+  glance: { label: string; value: string }[];
+  /** Background of the project's showcase screen: deep tone, mid tone, glow. */
+  tone: [string, string, string];
   evidence?: { when: string; what: string };
   facts?: { term: string; detail: string }[];
   contribution: string[];
@@ -70,6 +74,8 @@ export const projects: Project[] = [
     modelNote: 'A billet leaves the belt, one robot loads the press, the other takes the forging back, and the pump keeps coolant moving.',
     flagship: true,
     cover: 'forge-overview.webp',
+    glance: [{ label: 'Coupled states', value: '25' }, { label: 'Energy balance residual', value: '4e-9' }, { label: 'Tests', value: '272' }],
+    tone: ['#0a0f33', '#2b3aa8', '#ff7a45'],
     metrics: [
       { value: '25', label: 'coupled states, RK4 at 2 ms' },
       { value: '4e-9', label: 'energy balance residual over one simulated hour' },
@@ -92,6 +98,59 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: 'aero',
+    legacy: 'aero',
+    name: 'AERO',
+    title: 'AERO: a flow solver that is validated before anything is drawn',
+    kind: 'Computational fluid dynamics',
+    period: 'December 2026, in progress',
+    year: '2026',
+    team: 'Published as liltaya/aero',
+    line: 'A lattice Boltzmann flow solver checked against exact solutions and published benchmarks. First milestone: the solver and its evidence.',
+    summary:
+      'AERO is an interactive laboratory for incompressible flow. Its base is a two-dimensional lattice Boltzmann solver in C++20 that is checked against exact solutions and published benchmarks before anything is drawn on top of it. This is the first milestone: it contains the solver and its evidence, and no interface yet.',
+    stack: ['C++20', 'OpenMP', 'Python', 'CMake'],
+    repo: `${gh}/aero`,
+    model: 'aero',
+    modelNote: 'A tunnel section with a cylinder and tracer particles swinging into a vortex street. The motion in this model is drawn, not computed; the figures below are the solver’s own output.',
+    flagship: false,
+    cover: 'aero-wake.webp',
+    glance: [{ label: 'Observed order of convergence', value: '2.00' }, { label: 'Strouhal number, Re 100', value: '-0.4 %' }, { label: 'Validation cases', value: '6' }],
+    tone: ['#061a2a', '#1b6a8f', '#8fe3ff'],
+    metrics: [
+      { value: '2.00', label: 'observed order on the Taylor-Green vortex' },
+      { value: '-0.4 %', label: 'Strouhal number against Schäfer and Turek, Re 100' },
+      { value: '24.9 M', label: 'cell updates per second on one thread' },
+    ],
+    evidence: { when: 'Validation results in the repository', what: 'six cases written by python validation/run.py; 26 engine tests and 6 Python tests' },
+    facts: [
+      { term: 'State', detail: 'First milestone. The 2D solver (D2Q9, two relaxation times, OpenMP), its boundary conditions, force measurement, unit conversion, a Python module and six validation cases exist and are tested. The web service, the interface and a 3D solver do not exist yet.' },
+      { term: 'Method', detail: 'Lattice Boltzmann, two dimensions first. Walls, moving walls, a velocity inlet, a pressure outlet and periodic edges; obstacles from a mask: circle, polygon and NACA four-digit sections. Lift and drag by momentum exchange.' },
+      { term: 'Exact solutions', detail: 'Couette and Poiseuille flow: error at rounding level, below 1e-10. Taylor-Green vortex from 32 to 256 cells: observed order 2.04, 2.01, 2.00.' },
+      { term: 'Benchmarks', detail: 'Lid-driven cavity at Re 100 against Ghia, Ghia and Shin (1982): within 0.005 U at all 17 points from 64 cells on. Cylinder at Re 100, 40 cells per diameter, against Schäfer and Turek (1996): Strouhal number -0.4 %, mean drag +1.9 %, lift amplitude +1.8 %.' },
+      { term: 'Throughput', detail: '24.9 million cell updates per second on one thread and 32.1 on two, for 1024 x 512 cells on an Intel Xeon at 2.3 GHz with GCC 13.3.' },
+    ],
+    contribution: ['Published under my GitHub account. The plan in the repository lists nine phases; phases 1 and 2 are done.', 'A review by someone who did not write it is listed in the plan and has not started.'],
+    limitations: [
+      'No interface yet: there is nothing to interact with, only the solver and its results.',
+      'At 20 cells per diameter the Re 100 errors are larger: mean drag +5.1 %, lift amplitude +9 %. Bodies are staircases of cells, and the forces show it.',
+      'Weakly compressible, with no turbulence model. A 2D flow at high Reynolds number is not a model of a real one.',
+      'Not for design decisions. This is a teaching and research tool.',
+    ],
+    shots: [
+      { file: 'aero-wake.webp', alt: 'Colour map of vorticity behind a cylinder: alternating red and blue vortices shed downstream in a regular street.', caption: 'Computed vorticity at the end of the Re = 100 benchmark run. A field from the solver, taken from the repository.' },
+      { file: 'aero-forces.webp', alt: 'Chart of lift and drag coefficients on the cylinder over time, settling into a regular oscillation.', caption: 'Lift and drag on the cylinder, from the stored validation results.' },
+      { file: 'aero-cavity.webp', alt: 'Velocity along the centre lines of a lid-driven cavity, computed points lying on the reference points of Ghia, Ghia and Shin.', caption: 'Lid-driven cavity at Re 100 against Ghia, Ghia and Shin (1982).' },
+      { file: 'aero-convergence.webp', alt: 'Log-log plot of error against grid size for the Taylor-Green vortex, falling with slope two.', caption: 'Taylor-Green vortex: error against resolution, second order.' },
+    ],
+    docs: [
+      { label: 'Validation', href: `${gh}/aero/blob/main/docs/validation.md` },
+      { label: 'Plan and phases', href: `${gh}/aero/blob/main/docs/plan.md` },
+      { label: 'Architecture', href: `${gh}/aero/blob/main/docs/architecture.md` },
+      { label: 'Lattice Boltzmann method notes', href: `${gh}/aero/blob/main/docs/numerical-methods/lattice-boltzmann.md` },
+    ],
+  },
+  {
     slug: 'buildscope',
     legacy: 'buildscope',
     name: 'BuildScope',
@@ -109,6 +168,8 @@ export const projects: Project[] = [
     modelNote: 'Six pipeline stages in front of the run matrix. The amber row is a stage that keeps failing.',
     flagship: true,
     cover: 'buildscope-dashboard.webp',
+    glance: [{ label: 'pytest cases passing', value: '706' }, { label: 'Merged pull requests', value: '25' }, { label: 'Holdout ROC AUC', value: '0.84' }],
+    tone: ['#06182e', '#155e8f', '#7fd4ff'],
     metrics: [
       { value: '706', label: 'pytest cases passing, 15 skipped' },
       { value: '25', label: 'merged pull requests' },
@@ -146,6 +207,8 @@ export const projects: Project[] = [
     modelNote: 'A tower going up under a crane, with planned and actual bars in front.',
     flagship: false,
     cover: 'construction-overview.webp',
+    glance: [{ label: 'GoogleTest cases', value: '25 / 25' }, { label: 'Lines of C++20', value: '4,600' }, { label: 'Views', value: '4' }],
+    tone: ['#161018', '#7a4a2a', '#ffc46b'],
     metrics: [
       { value: '25 / 25', label: 'GoogleTest cases passed' },
       { value: '4,600', label: 'lines of C++20, tests included' },
@@ -190,6 +253,8 @@ export const projects: Project[] = [
     modelNote: 'Requests flowing from the API to the database, a live graph, and a scanner flagging lines in the access log.',
     flagship: false,
     cover: 'platform-traffic.webp',
+    glance: [{ label: 'Log lines per second', value: '61,673' }, { label: 'pytest cases', value: '38' }, { label: 'Coverage', value: '93 %' }],
+    tone: ['#0d0b33', '#4a36b0', '#b9a6ff'],
     metrics: [
       { value: '61,673', label: 'log lines analysed per second' },
       { value: '38', label: 'pytest cases at 93% coverage' },
@@ -229,6 +294,8 @@ export const projects: Project[] = [
     modelNote: 'Our robot’s wooden deck and three-armed wheel linkage, climbing forever.',
     flagship: false,
     cover: 'stair-robot-poster.jpg',
+    glance: [{ label: 'Course', value: 'ENSC 100' }, { label: 'Controller', value: 'Raspberry Pi' }, { label: 'Built', value: 'Dec 2025' }],
+    tone: ['#071c1a', '#1f6f5f', '#9ff0d0'],
     metrics: [],
     contribution: ['Team project. My part: assembly and the Raspberry Pi code.'],
     limitations: ['The code is not in a public repository.'],
@@ -251,6 +318,8 @@ export const projects: Project[] = [
     modelNote: 'The four parts each player defends, with health bars sized by the rules, a hand of cards and an ace’s shield.',
     flagship: false,
     cover: 'virus-turn.webp',
+    glance: [{ label: 'Team', value: '4 people' }, { label: 'Deck', value: '52 cards' }, { label: 'Parts to defend', value: '4' }],
+    tone: ['#1a0a24', '#7a2a68', '#ff9ac6'],
     metrics: [],
     facts: [
       { term: 'Rules', detail: 'Each turn starts with a draw. Take down all four of the other player’s parts to win; once the deck and both hands are used up, the computer with the most health left wins.' },

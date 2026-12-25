@@ -25,6 +25,7 @@ const jsonLd = {
 
 <Base title={project.name} description={project.summary.slice(0, 155).replace(/\s+\S*$/, '') + '…'} image={`/og/${project.slug}.png`} type="article" jsonLd={jsonLd}>
   <article>
+    <div class="case-hero" style={`--deep:${project.tone[0]};--mid:${project.tone[1]};--glow:${project.tone[2]}`}>
     <header class="wrap case-head">
       <div class="case-copy">
         <a class="back label" href="/work/"><span aria-hidden="true">←</span> All work</a>
@@ -41,7 +42,7 @@ const jsonLd = {
           poster={project.model}
           eager
           alt={`Model of ${project.name}. ${project.modelNote}`}
-          options={{ motion: 'orbit', turntable: true, models: [{ key: project.model }], distance: 13.5, pitch: 0.3, yaw: -0.6, target: [0, 1.45, 0] }}
+          options={{ motion: 'orbit', turntable: true, models: [{ key: project.model }], distance: 14.5, pitch: 0.3, yaw: -0.6, target: [0, 1.45, 0] }}
         />
         <p class="stage-note">{project.modelNote}</p>
       </div>
@@ -51,6 +52,7 @@ const jsonLd = {
         {project.evidence && <div class="evidence"><dt class="label">{project.evidence.when}</dt><dd>{project.evidence.what}</dd></div>}
       </dl>
     </header>
+    </div>
 
     {
       sections.length > 3 && (
@@ -85,11 +87,28 @@ const jsonLd = {
 </Base>
 
 <style>
+  .case-hero {
+    color: #f6f3ec;
+    --text: #f6f3ec;
+    --muted: #c6cdec;
+    --cyan: #f6f3ec;
+    --line: rgb(246 243 236 / 0.2);
+    --line-strong: rgb(246 243 236 / 0.4);
+    background:
+      radial-gradient(40% 46% at 74% 46%, color-mix(in srgb, var(--glow) 26%, transparent), transparent 100%),
+      linear-gradient(180deg, var(--deep) 0%, var(--mid) 78%, color-mix(in srgb, var(--mid), #e9eeff 10%) 100%);
+  }
+
   .case-head {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: clamp(1rem, 2vw, 2rem);
-    padding-top: var(--s-7);
+    padding-top: calc(var(--nav-h) + var(--s-6));
+  }
+
+  .case-head h1 {
+    font-size: var(--t-display);
+    line-height: 0.92;
   }
 
   .case-copy {
@@ -120,10 +139,31 @@ const jsonLd = {
   }
 
   .case-stage {
+    position: relative;
     grid-column: 7 / -1;
     align-self: center;
     display: grid;
     gap: var(--s-2);
+  }
+
+  /* The glass lens behind the model, as on the home page. */
+  .case-stage::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 44%;
+    width: min(86%, 30rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    translate: -50% -50%;
+    background: radial-gradient(circle at 32% 20%, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.02) 52%, rgb(255 255 255 / 0.1) 100%);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.34),
+      0 3rem 8rem rgb(0 0 0 / 0.2);
+  }
+
+  .case-stage > :global(*) {
+    position: relative;
   }
 
   .stage-note {
@@ -152,19 +192,15 @@ const jsonLd = {
   }
 
   .case-facts .big {
-    font-size: 1.75rem;
+    font-family: var(--serif);
+    font-size: 2.25rem;
     line-height: 1;
-    letter-spacing: -0.02em;
-    color: var(--cyan);
+    letter-spacing: -0.01em;
+    color: var(--text);
   }
 
   .toc {
-    position: sticky;
-    top: var(--nav-h);
-    z-index: 20;
-    background: rgb(8 9 11 / 0.92);
-    border-block: 1px solid var(--line);
-    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
   }
 
   .toc ol {
@@ -213,11 +249,10 @@ const jsonLd = {
   }
 
   .next-name {
-    font-size: var(--t-h2);
-    font-weight: 560;
-    font-stretch: 92%;
-    letter-spacing: -0.025em;
-    line-height: 1.05;
+    font-family: var(--serif);
+    font-size: var(--t-h1);
+    letter-spacing: -0.02em;
+    line-height: 1;
   }
 
   @media (max-width: 62rem) {

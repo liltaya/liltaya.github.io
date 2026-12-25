@@ -18,7 +18,7 @@ const documents = [
 ];
 ---
 
-<Base title="Engineering Notes" description="Engineering Notes by Taisiia Mamenko, and the working documents kept beside each project: models, validation, decisions and architecture.">
+<Base title="Engineering Notes" description="Engineering Notes by Taisiia Mamenko, and the working documents kept beside each project: models, validation, decisions and architecture." theme="light">
   <header class="wrap head">
     <span class="label"><b>Engineering Notes</b></span>
     <h1>Notes from the bench.</h1>
@@ -72,7 +72,7 @@ const documents = [
   .head {
     display: grid;
     gap: var(--s-5);
-    padding-block: var(--s-9) var(--s-7);
+    padding-block: calc(var(--nav-h) + var(--s-7)) var(--s-7);
   }
 
   .body {
@@ -90,6 +90,7 @@ const documents = [
 
   .empty {
     padding: var(--s-5);
+    border-radius: var(--r-s);
     border: 1px dashed var(--line-strong);
     color: var(--muted);
     max-width: var(--measure);
@@ -117,10 +118,9 @@ const documents = [
   }
 
   .title {
+    font-family: var(--serif);
     font-size: var(--t-h3);
-    font-weight: 540;
-    line-height: 1.2;
-    letter-spacing: -0.012em;
+    line-height: 1.12;
     color: var(--text);
   }
 

@@ -4,11 +4,11 @@ import Base from '../../layouts/Base.astro';
 import { image, projects } from '../../content/projects';
 ---
 
-<Base title="Work" description="Six projects by Taisiia Mamenko: a simulated forging cell, a local CI runner, a Qt6 analytics desktop app, a Flask service with a log analyzer, a stair-climbing robot and a C++ card game.">
+<Base title="Work" description="Seven projects by Taisiia Mamenko: a simulated forging cell, a validated flow solver, a local CI runner, a Qt6 analytics desktop app, a Flask service with a log analyzer, a stair-climbing robot and a C++ card game.">
   <header class="wrap head">
     <span class="label"><b>Work</b> · 2025 to 2026</span>
-    <h1>Six projects.</h1>
-    <p class="lede muted">Three designed and built alone, two made with SFU teams, and FORGE, the newest one. Each page shows the software running and says how its numbers were measured.</p>
+    <h1>Seven projects.</h1>
+    <p class="lede muted">Three designed and built alone, two made with SFU teams, and the two newest, FORGE and AERO. Each page shows the software running and says how its numbers were measured.</p>
   </header>
 
   <div class="wrap">
@@ -40,7 +40,7 @@ import { image, projects } from '../../content/projects';
   .head {
     display: grid;
     gap: var(--s-5);
-    padding-block: var(--s-9) var(--s-7);
+    padding-block: calc(var(--nav-h) + var(--s-7)) var(--s-7);
   }
 
   .list {
@@ -79,11 +79,10 @@ import { image, projects } from '../../content/projects';
   }
 
   .name {
-    font-size: var(--t-h2);
-    font-weight: 560;
-    font-stretch: 92%;
-    line-height: 1.05;
-    letter-spacing: -0.025em;
+    font-family: var(--serif);
+    font-size: var(--t-h1);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
   }
 
   .line {
@@ -97,7 +96,8 @@ import { image, projects } from '../../content/projects';
   }
 
   .media {
-    border: 1px solid var(--line);
+    border-radius: var(--r-s);
+    box-shadow: 0 0 0 1px var(--line);
     background: var(--graphite);
     overflow: hidden;
   }
