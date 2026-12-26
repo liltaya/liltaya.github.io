@@ -13,6 +13,8 @@ const shots = [
   { name: 'platform', path: '/work/data-platform/', at: 3.0, height: 1000 },
   { name: 'robot', path: '/work/stair-robot/', at: 1.2, height: 1000 },
   { name: 'virus', path: '/work/virus-exe/', at: 4.0, height: 1000 },
+  { name: 'lab', path: '/lab/', at: 4.4, height: 1000 },
+  { name: 'notes', path: '/notes/', at: 5.2, height: 1000 },
 ];
 
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] });
@@ -23,8 +25,8 @@ for (const shot of shots) {
   await page.waitForSelector(`${shot.frame ?? '[data-stage]'}[data-state="live"]`, { timeout: 30000 });
   await page.addStyleTag({
     content: `html, body, main, header, section, div { background: none !important; }
-      [data-labels], .tools, .poster, .nav, .xp-bg, .xp-lens, .xp-panel, .xp-rail, .xp-tools, .xp-cue, .case-stage::before { display: none !important; }
-      .case-hero, .xp-stage { background: none !important; }
+      [data-labels], .tools, .poster, .nav, .xp-big, .xp-panel, .xp-tabs, .xp-ctrl, .xp-tip, .case-big, .ph-copy { display: none !important; }
+      .case-hero, .xp-stage, .ph { background: none !important; }
       canvas { transition: none !important; opacity: 1 !important; }`,
   });
   await page.waitForTimeout(400);

@@ -1,63 +1,96 @@
 ---
-// The top of the home page: one pinned screen that the scroll moves through.
+// The home stage: one screen that plays by itself.
 //
-// Without JavaScript, or with reduced motion, every panel below is an ordinary
-// full-height section, one after another. With both, the panels share one pinned stage,
-// a 3D carousel of the project models turns behind them, and the rail at the bottom
-// reaches any project in one step.
-import { projects } from '../content/projects';
+// With JavaScript and without "reduce motion", the stage is a single screen. A camera
+// starts above a ring of every project model, flies in, and then visits one project
+// after another on a timer, with the project's own screenshots hanging beside its model.
+// Tabs, arrows, the keyboard and the models themselves choose a project directly, and
+// one button stops all of it. Nothing here depends on scrolling.
+//
+// Without JavaScript, or with "reduce motion", the same content is an ordinary column:
+// the introduction, then one section per project with a still image.
+import { getImage } from 'astro:assets';
+import { image, imageNames, projects } from '../content/projects';
 import { demoKinds, site } from '../lib/site';
 
-const heroTone = ['#070b26', '#2f47d8', '#ff6a3d'];
 const total = String(projects.length).padStart(2, '0');
+// The short name drawn large behind each model, as on the first version of this site.
+const big: Record<string, string> = { 'construction-dashboard': 'Construction', 'data-platform': 'Data Platform', 'stair-robot': 'Stair Robot' };
+const slides = await Promise.all(
+  projects.map(async (project, index) => {
+    // Up to three screenshots hang beside the model: the cover first, then the project's other images.
+    const prefix = project.cover.split('-')[0] ?? project.cover;
+    const files = [...new Set([project.cover, ...(project.shots ?? []).map((shot) => shot.file), ...imageNames.filter((name) => name.startsWith(`${prefix}-`))])].slice(0, 3);
+    const shots = await Promise.all(files.map(async (file) => (await getImage({ src: image(file), width: 800, format: 'webp' })).src));
+    return { project, index, shots, big: big[project.slug] ?? project.name, theme: index % 2 === 0 ? 'ink' : 'cobalt' };
+  }),
+);
+const [first = '', ...rest] = site.name.split(' ');
 ---
 
-<section class="xp" id="work" data-xp style={`--count:${projects.length}`} aria-label="Introduction and projects">
-  <div class="xp-stage" data-stage-frame style={`--deep:${heroTone[0]};--mid:${heroTone[1]};--glow:${heroTone[2]};--lens:2.7;--pale:52%`}>
-    <div class="xp-bg" aria-hidden="true"></div>
-    <div class="xp-lens" aria-hidden="true"></div>
+<section class="xp" id="work" data-xp aria-label="Introduction and projects">
+  <div class="xp-stage" data-stage-frame data-theme="cobalt" data-slide="0">
+    <div class="xp-big">
+      <h1 data-big="0" data-on>
+        <span class="rise"><i>{first}</i></span>
+        <span class="rise"><i>{rest.join(' ')}</i></span>
+      </h1>
+      {
+        slides.map((slide) => (
+          <p class="outline" data-big={slide.index + 1} style={`--n:${slide.big.length}`} aria-hidden="true">
+            <span>
+              <i>{slide.big}</i>
+            </span>
+          </p>
+        ))
+      }
+    </div>
+    <div class="xp-spot" data-lens aria-hidden="true"></div>
     <canvas class="xp-canvas" aria-hidden="true"></canvas>
 
-    <div class="xp-panel xp-hero" data-panel="hero" data-deep={heroTone[0]} data-mid={heroTone[1]} data-glow={heroTone[2]} style={`--deep:${heroTone[0]};--mid:${heroTone[1]};--glow:${heroTone[2]}`}>
+    <div class="xp-panel xp-hero" data-panel="0" data-theme="cobalt" data-on>
       <img class="xp-poster overview" src="/posters/overview.webp" srcset="/posters/overview-800.webp 800w, /posters/overview.webp 1600w" sizes="100vw" width="1600" height="1000" alt="" fetchpriority="high" decoding="async" />
-      <div class="hero-copy">
-        <h1>
-          <span class="label eyebrow">{site.name} · Engineering Science, SFU</span>
-          <span class="headline">Engineering beyond the screen.</span>
-        </h1>
-        <p class="sub">{site.positioning}</p>
-        <div class="row">
-          <a class="btn primary" href={`#show-${projects[0]?.slug}`}>View selected work <span class="arrow" aria-hidden="true">↓</span></a>
-          <a class="btn" href={site.resume}>Download résumé</a>
-          <a class="btn quiet" href={site.github} rel="noopener">GitHub</a>
-          <a class="btn quiet" href={site.linkedin} rel="noopener">LinkedIn</a>
+      <div class="hero-foot">
+        <div class="copy">
+          <p class="tag">Engineering beyond the screen.</p>
+          <p class="lead">{site.positioning}</p>
+          <div class="row">
+            <a class="btn primary" href={`#show-${projects[0]?.slug}`}>See the work</a>
+            <a class="btn" href={site.resume}>Résumé</a>
+            <a class="btn" href="/recruiter/">Recruiter view</a>
+          </div>
+          <p class="hero-side">
+            Open to a co‑op, {site.availability} · {site.location} · <a href={site.github} rel="noopener">GitHub</a> · <a href={site.linkedin} rel="noopener">LinkedIn</a>
+            <span class="hint" data-hint hidden>Seven projects, one model each. Pick one, or let it play.</span>
+          </p>
         </div>
       </div>
     </div>
 
     {
-      projects.map((project, index) => (
-        <article
-          class="xp-panel xp-project"
-          id={`show-${project.slug}`}
-          data-panel={index}
-          data-model={project.model}
-          data-deep={project.tone[0]}
-          data-mid={project.tone[1]}
-          data-glow={project.tone[2]}
-          style={`--deep:${project.tone[0]};--mid:${project.tone[1]};--glow:${project.tone[2]}`}
-        >
-          <img class="xp-poster" src={`/posters/${project.model}.webp`} srcset={`/posters/${project.model}-800.webp 800w, /posters/${project.model}.webp 1600w`} sizes="(max-width: 46rem) 100vw, 60vw" width="1600" height="1000" alt={`Model of ${project.name}. ${project.modelNote}`} loading="lazy" decoding="async" />
+      slides.map(({ project, index, shots, theme }) => (
+        <article class="xp-panel xp-project" id={`show-${project.slug}`} data-panel={index + 1} data-model={project.model} data-name={project.name} data-theme={theme} data-shots={JSON.stringify(shots)}>
+          <img class="xp-poster" src={`/posters/${project.model}.webp`} srcset={`/posters/${project.model}-800.webp 800w, /posters/${project.model}.webp 1600w`} sizes="(max-width: 62rem) 90vw, 50vw" width="1600" height="1000" alt={`Model of ${project.name}. ${project.modelNote}`} loading="lazy" decoding="async" />
           <div class="copy">
-            <p class="label kind">
-              <i class="dot" aria-hidden="true" />
-              <span class="num">{String(index + 1).padStart(2, '0')} / {total}</span> · {project.kind}
+            <p class="kind">
+              <span class="num">
+                {String(index + 1).padStart(2, '0')} / {total}
+              </span>
+              {project.kind}
             </p>
-            <h2 class:list={{ long: project.name.length > 11 }}>{project.name}</h2>
+            <h2>{project.name}</h2>
             <p class="line">{project.line}</p>
+            <dl class="glance">
+              {project.glance.map((fact) => (
+                <div>
+                  <dt>{fact.label}</dt>
+                  <dd>{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
             <div class="row">
               <a class="btn primary" href={`/work/${project.slug}/`}>
-                Case study <span class="arrow" aria-hidden="true">→</span>
+                Case study
               </a>
               {project.demo && (
                 <a class="btn" href={project.demo.href}>
@@ -66,60 +99,68 @@ const total = String(projects.length).padStart(2, '0');
               )}
             </div>
           </div>
-          <dl class="glance">
-            {project.glance.map((fact) => (
-              <div>
-                <dt>{fact.label}</dt>
-                <dd>{fact.value}</dd>
-              </div>
-            ))}
-          </dl>
         </article>
       ))
     }
 
-    <nav class="xp-rail no-print" aria-label="Projects" data-rail>
+    <p class="xp-tip no-print" data-tip aria-hidden="true"></p>
+
+    <div class="xp-ctrl no-print">
+      <span class="badge" title={demoKinds.illustration.note}>{demoKinds.illustration.label}</span>
+      <button type="button" class="pill" data-load hidden>Load 3D</button>
+      <button type="button" class="pill" data-pause aria-pressed="false">Pause</button>
+      <button type="button" class="round" data-step="-1" aria-label="Previous">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"></path></svg>
+      </button>
+      <span class="count num" data-count aria-hidden="true">00 / {total}</span>
+      <button type="button" class="round" data-step="1" aria-label="Next">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5l7 7-7 7"></path></svg>
+      </button>
+    </div>
+
+    <nav class="xp-tabs no-print" aria-label="Projects" data-rail>
+      <a href="#work" data-go="0" aria-current="true">Hello</a>
       {
         projects.map((project, index) => (
-          <a href={`#show-${project.slug}`} data-go={index} aria-label={`${project.name}: ${project.line}`}>
+          <a href={`#show-${project.slug}`} data-go={index + 1} aria-label={`${project.name}: ${project.line}`}>
             {project.name}
           </a>
         ))
       }
     </nav>
-
-    <div class="xp-tools no-print">
-      <span class="label badge" title={demoKinds.illustration.note}>{demoKinds.illustration.label}</span>
-      <button type="button" class="tool" data-load hidden>Load 3D</button>
-      <button type="button" class="tool" data-pause aria-pressed="false" hidden>Pause motion</button>
-    </div>
-    <a class="xp-cue no-print" href={`#show-${projects[0]?.slug}`} aria-label="Go to the first project"><span aria-hidden="true">↓</span></a>
   </div>
 </section>
 
 <script>
-  import type { ShowcaseHandle } from '../scene/showcase';
+  import type { Lens, ShowcaseHandle } from '../scene/showcase';
   import type { ModelKey } from '../scene/models.js';
 
   const root = document.querySelector<HTMLElement>('[data-xp]');
   const frame = root?.querySelector<HTMLElement>('[data-stage-frame]');
   const canvas = root?.querySelector('canvas');
+  const spot = root?.querySelector<HTMLElement>('[data-lens]');
 
-  if (root && frame && canvas) {
-    const hero = root.querySelector<HTMLElement>('[data-panel="hero"]');
-    const panels = [...root.querySelectorAll<HTMLElement>('.xp-project')];
-    const links = [...root.querySelectorAll<HTMLAnchorElement>('[data-go]')];
-    const rail = root.querySelector<HTMLElement>('[data-rail]');
+  if (root && frame && canvas && spot) {
+    const stage: HTMLElement = frame;
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
+    const names = [...root.querySelectorAll<HTMLElement>('[data-big]')];
+    const projects = panels.slice(1);
+    const tabs = [...root.querySelectorAll<HTMLAnchorElement>('[data-go]')];
+    const steps = [...root.querySelectorAll<HTMLButtonElement>('[data-step]')];
+    const counter = root.querySelector<HTMLElement>('[data-count]');
+    const tip = root.querySelector<HTMLElement>('[data-tip]');
+    const hint = root.querySelector<HTMLElement>('[data-hint]');
     const loadButton = root.querySelector<HTMLButtonElement>('[data-load]');
     const pauseButton = root.querySelector<HTMLButtonElement>('[data-pause]');
-    const count = panels.length;
+    const count = projects.length;
+    const total = count + 1;
     const params = new URLSearchParams(location.search);
     const capture = params.has('capture');
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const pinned = !reduced.matches;
+    const staged = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const COLOURS: Record<string, string> = { cobalt: '#1e33b8', ink: '#0c1230' };
 
     const clamp = (value: number, low: number, high: number): number => Math.min(high, Math.max(low, value));
-    const smooth = (x: number): number => x * x * (3 - 2 * x);
+    const ease = (x: number): number => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
     const channels = (hex: string): [number, number, number] => {
       const value = parseInt(hex.slice(1), 16);
       return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
@@ -130,126 +171,244 @@ const total = String(projects.length).padStart(2, '0');
       const part = (i: 0 | 1 | 2): string => Math.round(a[i] + (b[i] - a[i]) * t).toString(16).padStart(2, '0');
       return `#${part(0)}${part(1)}${part(2)}`;
     };
-    type Tone = [string, string, string];
-    const toneOf = (element: HTMLElement | null): Tone => [element?.dataset.deep ?? '#070b26', element?.dataset.mid ?? '#2f47d8', element?.dataset.glow ?? '#ff6a3d'];
-    const heroTone = toneOf(hero);
-    const tones = panels.map(toneOf);
+    const colourOf = (index: number): string => COLOURS[panels[index]?.dataset.theme ?? 'cobalt'] ?? '#1e33b8';
 
     let handle: ShowcaseHandle | null = null;
-    let top = 0;
-    let screen = 1;
-    let queued = false;
-    let settle = 0;
+    let lens: Lens = { x: 0, y: 0, size: 1 };
+    let slide = 0;
+    // Where the camera is: `position` is the project in front, `descent` 0 above the ring and 1 at eye level.
+    let position = 0;
+    let descent = 0;
+    let fromPosition = 0;
+    let toPosition = 0;
+    let fromDescent = 0;
+    let toDescent = 0;
+    let fromColour = colourOf(0);
+    let toColour = fromColour;
+    let colour = fromColour;
+    let moveStart = -1;
+    let moveLength = 0;
+    let waited = 0;
+    let limit = 6500;
+    let playing = !capture;
+    let onScreen = true;
+    let last = 0;
+    let running = 0;
+    const holds = new Set<string>();
 
     const measure = (): void => {
-      top = root.getBoundingClientRect().top + window.scrollY;
-      screen = frame.clientHeight || window.innerHeight;
+      lens = { x: spot.offsetLeft, y: spot.offsetTop, size: spot.offsetWidth };
     };
+    const push = (): void => handle?.set(descent, position, colour, lens);
 
-    const update = (): void => {
-      queued = false;
-      if (!pinned) return;
-      const progress = clamp((window.scrollY - top) / screen, 0, count);
-      const descent = smooth(clamp(progress / 0.92, 0, 1));
-      const along = clamp(progress - 1, 0, count - 1);
-      const base = Math.floor(along);
-      // Hold on each project, then turn to the next one in the middle of the step.
-      const position = base + smooth(clamp((along - base - 0.26) / 0.48, 0, 1));
-      const active = Math.round(position);
-
-      if (hero) {
-        const fade = 1 - smooth(clamp((progress - 0.06) / 0.4, 0, 1));
-        hero.style.opacity = fade.toFixed(3);
-        hero.style.visibility = fade < 0.02 ? 'hidden' : 'visible';
-        hero.style.setProperty('--rise', `${(-progress * 9).toFixed(2)}svh`);
-      }
-
-      const arrive = smooth(clamp((progress - 0.6) / 0.34, 0, 1));
-      panels.forEach((panel, index) => {
-        const opacity = (1 - clamp(Math.abs(position - index) * 2.5, 0, 1)) * arrive;
-        panel.style.opacity = opacity.toFixed(3);
-        panel.style.visibility = opacity < 0.02 ? 'hidden' : 'visible';
-        panel.style.setProperty('--slide', `${((index - position) * 4).toFixed(2)}rem`);
-      });
-
-      const next = Math.min(count - 1, base + 1);
-      const here = tones[base] ?? heroTone;
-      const there = tones[next] ?? here;
-      const share = position - base;
-      const tone = [0, 1, 2].map((i) => blend(heroTone[i as 0 | 1 | 2], blend(here[i as 0 | 1 | 2], there[i as 0 | 1 | 2], share), descent)) as Tone;
-      frame.style.setProperty('--deep', tone[0]);
-      frame.style.setProperty('--mid', tone[1]);
-      frame.style.setProperty('--glow', tone[2]);
-      frame.style.setProperty('--lens', (2.7 - 1.7 * descent).toFixed(3));
-      frame.style.setProperty('--pale', `${(52 - 40 * descent).toFixed(1)}%`);
-      frame.style.setProperty('--arrive', arrive.toFixed(3));
-      frame.dataset.phase = progress < 0.5 ? 'hero' : 'projects';
-
-      links.forEach((link, index) => {
-        if (index === active && arrive > 0.5) link.setAttribute('aria-current', 'true');
-        else link.removeAttribute('aria-current');
-      });
-      handle?.set(descent, position, tone[1]);
-    };
-
-    const schedule = (): void => {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(update);
-    };
-
-    const go = (index: number, instant = false): void => {
-      if (!pinned) {
-        panels[index]?.scrollIntoView({ behavior: instant ? 'auto' : 'smooth' });
+    function wake(): void {
+      if (running || !staged || !onScreen || document.hidden) return;
+      if (moveLength === 0 && (!playing || holds.size > 0)) {
+        last = 0;
         return;
       }
-      measure();
-      const target = top + (index + 1) * screen;
-      window.scrollTo({ top: target, behavior: instant ? 'auto' : 'smooth' });
-      // If a smooth scroll is interrupted or ignored, finish the move anyway.
-      window.clearTimeout(settle);
-      settle = window.setTimeout(() => {
-        if (Math.abs(window.scrollY - target) > 2) window.scrollTo({ top: target });
-      }, 1300);
-    };
-
-    if (pinned) {
-      root.classList.add('on');
-      measure();
-      update();
-      window.addEventListener('scroll', schedule, { passive: true });
-      window.addEventListener('resize', () => {
-        measure();
-        schedule();
-      });
-      new ResizeObserver(() => {
-        measure();
-        schedule();
-      }).observe(frame);
+      running = requestAnimationFrame(tick);
     }
 
-    // Every link to a project's screen, from the hero, the rail or elsewhere, moves the scroll.
-    const indexOf = (hash: string): number => panels.findIndex((panel) => `#${panel.id}` === hash);
-    document.addEventListener('click', (event) => {
-      const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href^="#show-"]');
-      if (!link) return;
-      const index = indexOf(link.hash);
-      if (index < 0) return;
-      event.preventDefault();
-      go(index);
-    });
-    links.forEach((link, index) => {
-      link.addEventListener('keydown', (event) => {
+    function show(next: number, by: 'timer' | 'user' | 'start' = 'user'): void {
+      const to = ((next % total) + total) % total;
+      slide = to;
+      fromPosition = position;
+      fromDescent = descent;
+      fromColour = colour;
+      if (to > 0) {
+        // Go the short way round the ring.
+        const target = to - 1;
+        toPosition = target + Math.round((position - target) / count) * count;
+        toDescent = 1;
+      } else {
+        toPosition = position;
+        toDescent = 0;
+      }
+      toColour = colourOf(to);
+      moveLength = by === 'start' ? 0 : by === 'user' ? 1150 : 1500;
+      moveStart = -1;
+      waited = 0;
+      limit = by === 'user' ? 14000 : to === 0 ? 6500 : 7500;
+      panels.forEach((panel, index) => panel.toggleAttribute('data-on', index === to));
+      names.forEach((name) => name.toggleAttribute('data-on', Number(name.dataset.big) === to));
+      tabs.forEach((tab, index) => {
+        if (index === to) tab.setAttribute('aria-current', 'true');
+        else tab.removeAttribute('aria-current');
+        tab.style.removeProperty('--t');
+      });
+      const current = tabs[to];
+      const rail = current?.parentElement;
+      if (current && rail && rail.scrollWidth > rail.clientWidth) rail.scrollTo({ left: current.offsetLeft - rail.clientWidth / 2 + current.offsetWidth / 2, behavior: by === 'start' ? 'auto' : 'smooth' });
+      if (counter) counter.textContent = `${String(to).padStart(2, '0')} / ${String(count).padStart(2, '0')}`;
+      stage.dataset.theme = panels[to]?.dataset.theme ?? 'cobalt';
+      stage.dataset.slide = String(to);
+      if (tip) tip.dataset.on = 'false';
+      if (moveLength === 0) {
+        position = toPosition;
+        descent = toDescent;
+        colour = toColour;
+        push();
+      }
+      wake();
+    }
+
+    function tick(now: number): void {
+      running = 0;
+      const delta = last ? Math.min(now - last, 100) : 0;
+      last = now;
+      if (moveLength > 0) {
+        if (moveStart < 0) moveStart = now;
+        const t = clamp((now - moveStart) / moveLength, 0, 1);
+        const k = ease(t);
+        position = fromPosition + (toPosition - fromPosition) * k;
+        descent = fromDescent + (toDescent - fromDescent) * k;
+        colour = blend(fromColour, toColour, k);
+        if (t >= 1) moveLength = 0;
+        push();
+      } else if (playing && holds.size === 0) {
+        waited += delta;
+        tabs[slide]?.style.setProperty('--t', clamp(waited / limit, 0, 1).toFixed(4));
+        if (waited >= limit) show(slide + 1, 'timer');
+      }
+      wake();
+    }
+
+    const hold = (reason: string, on: boolean): void => {
+      if (on) holds.add(reason);
+      else holds.delete(reason);
+      last = 0;
+      wake();
+    };
+
+    const indexOf = (hash: string): number => (hash === '#work' ? 0 : projects.findIndex((panel) => `#${panel.id}` === hash) + 1 || -1);
+
+    if (staged) {
+      root.classList.add('on');
+      measure();
+      const asked = params.has('at') ? Number(params.get('at')) : indexOf(location.hash);
+      show(asked > 0 ? asked : 0, 'start');
+      if (!capture && asked <= 0) {
+        // The opening move: the camera comes in from far above the ring.
+        descent = fromDescent = -1;
+        toDescent = 0;
+        fromPosition = toPosition = position;
+        moveLength = 2400;
+        moveStart = -1;
+        wake();
+      }
+      new ResizeObserver(() => {
+        measure();
+        push();
+      }).observe(frame);
+      new IntersectionObserver(
+        (entries) => {
+          onScreen = entries.some((entry) => entry.intersectionRatio > 0.35);
+          last = 0;
+          wake();
+        },
+        { threshold: [0, 0.35, 0.7] },
+      ).observe(frame);
+      document.addEventListener('visibilitychange', () => {
+        last = 0;
+        wake();
+      });
+      // The timer waits while the reader is busy with the text or the controls.
+      for (const area of root.querySelectorAll<HTMLElement>('.copy, .xp-ctrl, .xp-tabs')) {
+        area.addEventListener('pointerenter', () => hold('hover', true));
+        area.addEventListener('pointerleave', () => hold('hover', false));
+      }
+      // Keyboard focus inside the stage holds it too; a mouse click does not.
+      frame.addEventListener('focusin', (event) => hold('focus', (event.target as Element).matches(':focus-visible')));
+      frame.addEventListener('focusout', () => hold('focus', false));
+
+      // Every link to a project's screen, from the hero, the tabs or elsewhere, turns the stage.
+      document.addEventListener('click', (event) => {
+        const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href^="#show-"], a[data-go]');
+        if (!link) return;
+        const index = indexOf(link.hash);
+        if (index < 0) return;
+        event.preventDefault();
+        show(index);
+        if (frame.getBoundingClientRect().top < -40) frame.scrollIntoView({ behavior: 'smooth' });
+      });
+      for (const button of steps) button.addEventListener('click', () => show(slide + Number(button.dataset.step)));
+      document.addEventListener('keydown', (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
         const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
         if (!step) return;
+        const target = event.target as HTMLElement | null;
+        if (target && /^(INPUT|SELECT|TEXTAREA)$/.test(target.tagName)) return;
+        const box = frame.getBoundingClientRect();
+        if (box.bottom < window.innerHeight * 0.4 || box.top > window.innerHeight * 0.6) return;
         event.preventDefault();
-        const target = clamp(index + step, 0, count - 1);
-        links[target]?.focus();
-        go(target);
+        const within = document.activeElement?.hasAttribute('data-go');
+        show(slide + step);
+        if (within) tabs[slide]?.focus();
       });
+      pauseButton?.addEventListener('click', () => {
+        playing = pauseButton.getAttribute('aria-pressed') === 'true';
+        pauseButton.setAttribute('aria-pressed', String(!playing));
+        pauseButton.textContent = playing ? 'Pause' : 'Play';
+        handle?.setPaused(!playing);
+        last = 0;
+        wake();
+      });
+    }
+
+    // Pointer: in the overview a model can be picked; up close the model in front can be turned.
+    let downX = 0;
+    let lastX = 0;
+    let dragging = false;
+    let moved = false;
+    const local = (event: PointerEvent): [number, number] => {
+      const box = frame.getBoundingClientRect();
+      return [event.clientX - box.left, event.clientY - box.top];
+    };
+    const point = (event: PointerEvent): void => {
+      if (!handle || !tip) return;
+      const hit = slide === 0 && moveLength === 0 ? handle.hoverAt(...local(event)) : (handle.hoverAt(-9999, -9999), null);
+      canvas.style.cursor = hit ? 'pointer' : slide > 0 ? (dragging ? 'grabbing' : 'grab') : '';
+      if (hit) {
+        tip.textContent = projects[hit.index]?.dataset.name ?? '';
+        tip.style.translate = `${hit.x.toFixed(0)}px ${hit.y.toFixed(0)}px`;
+      }
+      tip.dataset.on = String(Boolean(hit));
+      hold('pick', Boolean(hit));
+    };
+    canvas.addEventListener('pointermove', (event) => {
+      if (dragging) {
+        if (Math.abs(event.clientX - downX) > 4) moved = true;
+        if (slide > 0) handle?.spin((event.clientX - lastX) * 0.011);
+        lastX = event.clientX;
+      }
+      if (event.pointerType !== 'touch') point(event);
     });
-    if (pinned && indexOf(location.hash) >= 0) go(indexOf(location.hash), true);
-    if (pinned && params.has('at')) window.scrollTo({ top: top + Number(params.get('at')) * screen });
+    canvas.addEventListener('pointerdown', (event) => {
+      dragging = true;
+      moved = false;
+      downX = lastX = event.clientX;
+      hold('drag', true);
+      if (event.pointerType !== 'touch') canvas.setPointerCapture(event.pointerId);
+    });
+    const release = (event: PointerEvent): void => {
+      if (!dragging) return;
+      dragging = false;
+      hold('drag', false);
+      if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+      if (!moved && handle && slide === 0) {
+        const hit = handle.hoverAt(...local(event));
+        if (hit) show(hit.index + 1);
+      }
+      canvas.style.cursor = slide > 0 ? 'grab' : '';
+    };
+    canvas.addEventListener('pointerup', release);
+    canvas.addEventListener('pointercancel', release);
+    canvas.addEventListener('pointerleave', () => {
+      handle?.hoverAt(-9999, -9999);
+      if (tip) tip.dataset.on = 'false';
+      hold('pick', false);
+    });
 
     // The 3D carousel: by itself on capable desktops, on request elsewhere.
     interface NetworkInformation {
@@ -267,20 +426,14 @@ const total = String(projects.length).padStart(2, '0');
         const probe = document.createElement('canvas');
         if (!(probe.getContext('webgl2') ?? probe.getContext('webgl'))) throw new Error('WebGL is not available');
         const { mountShowcase } = await import('../scene/showcase');
-        const keys = panels.map((panel) => panel.dataset.model as ModelKey);
-        const freeze = capture ? Number(params.get('capture')) || 2.2 : undefined;
-        const mounted = mountShowcase(canvas, frame, keys, freeze);
+        const keys = projects.map((panel) => panel.dataset.model as ModelKey);
+        const shots = capture ? [] : projects.map((panel) => JSON.parse(panel.dataset.shots ?? '[]') as string[]);
+        const mounted = mountShowcase(canvas, frame, keys, { freezeAt: capture ? Number(params.get('capture')) || 2.2 : undefined, shots });
         handle = mounted;
-        update();
-        if (pauseButton && !capture) {
-          pauseButton.hidden = false;
-          pauseButton.addEventListener('click', () => {
-            const paused = pauseButton.getAttribute('aria-pressed') !== 'true';
-            pauseButton.setAttribute('aria-pressed', String(paused));
-            pauseButton.textContent = paused ? 'Resume motion' : 'Pause motion';
-            mounted.setPaused(paused);
-          });
-        }
+        mounted.setPaused(!playing && !capture);
+        measure();
+        push();
+        if (hint && !capture && matchMedia('(hover: hover)').matches) hint.hidden = false;
         addEventListener('pagehide', () => mounted.dispose());
       } catch (error) {
         console.warn('3D view unavailable, keeping the still images.', error);
@@ -288,7 +441,7 @@ const total = String(projects.length).padStart(2, '0');
       }
     };
 
-    if (!pinned || params.get('3d') === 'off') {
+    if (!staged || params.get('3d') === 'off') {
       frame.dataset.state = 'static';
     } else if (constrained && !capture) {
       if (loadButton) {
@@ -300,223 +453,238 @@ const total = String(projects.length).padStart(2, '0');
     } else {
       void start();
     }
-    void rail;
   }
 </script>
 
 <style>
   .xp {
     position: relative;
-    color: #f6f3ec;
-    --text: #f6f3ec;
-    --muted: #c6cdec;
-    --line: rgb(246 243 236 / 0.2);
-    --line-strong: rgb(246 243 236 / 0.4);
-    --glass: rgb(246 243 236 / 0.1);
+    color: #f3eee3;
+    --text: #f3eee3;
+    --muted: #d3daf6;
+    --line: rgb(243 238 227 / 0.3);
+    --bar: 3.75rem;
   }
 
-  .xp-bg,
+  .xp-stage,
   .xp-panel {
-    background:
-      radial-gradient(46% 34% at 50% 74%, color-mix(in srgb, var(--glow) 34%, transparent), transparent 100%),
-      linear-gradient(180deg, var(--deep) 0%, var(--mid) 62%, color-mix(in srgb, var(--mid), #e9eeff var(--pale, 14%)) 100%);
+    background: #1e33b8;
   }
 
-  .xp-bg,
-  .xp-lens,
+  .xp-panel[data-theme='ink'] {
+    background: #0c1230;
+    --muted: #b4bde4;
+  }
+
+  .xp-spot,
   .xp-canvas,
-  .xp-rail,
-  .xp-tools,
-  .xp-cue {
+  .xp-tabs,
+  .xp-ctrl,
+  .xp-tip,
+  .outline {
     display: none;
   }
 
-  /* Stacked form: used without JavaScript and with reduced motion. */
+  /* Column form: used without JavaScript and with reduced motion. */
+
+  .xp-big h1 {
+    padding: calc(var(--nav-h) + 1rem) var(--gutter) 0;
+    font-size: min(21.5vw, 26vh);
+    line-height: 0.8;
+    letter-spacing: -0.012em;
+    white-space: nowrap;
+  }
 
   .xp-panel {
     position: relative;
     display: grid;
-    min-height: 100svh;
-    padding: calc(var(--nav-h) + 2rem) var(--gutter) 3rem;
+    gap: var(--s-5);
+    padding: var(--s-7) var(--gutter);
     overflow: hidden;
   }
 
   .xp-poster {
-    width: min(100%, 46rem);
+    width: min(100%, 44rem);
     height: auto;
     margin-inline: auto;
   }
 
-  .xp-hero {
-    align-content: start;
-    justify-items: center;
-    text-align: center;
-  }
-
   .xp-hero .xp-poster {
-    order: 2;
     width: min(100%, 60rem);
-    margin-top: auto;
   }
 
-  .hero-copy {
+  .hero-foot {
     display: grid;
-    justify-items: center;
-    gap: var(--s-4);
-    max-width: 62rem;
-    padding-top: clamp(0.5rem, 4svh, 3.5rem);
-  }
-
-  .eyebrow {
-    margin-bottom: var(--s-4);
-    color: var(--text);
-    opacity: 0.85;
-  }
-
-  .headline {
-    display: block;
-    font-size: clamp(3.1rem, 1.2rem + 6.6vw, 7rem);
-    line-height: 0.95;
-    letter-spacing: -0.02em;
-    max-width: 14ch;
-    margin-inline: auto;
-  }
-
-  .sub {
-    max-width: 46ch;
-    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
-    line-height: 1.4;
-    color: var(--text);
-    opacity: 0.86;
-  }
-
-  .hero-copy .row {
-    justify-content: center;
-  }
-
-  .btn.quiet {
-    background: none;
-    border-color: transparent;
-    padding-inline: 0.9rem;
-    text-decoration: underline;
-    text-decoration-color: var(--line-strong);
-    text-underline-offset: 0.25em;
-  }
-
-  .xp-project {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 15rem);
-    grid-template-rows: 1fr auto;
-    gap: var(--s-5) var(--s-7);
-    max-width: none;
-  }
-
-  .xp-project .xp-poster {
-    grid-column: 1 / -1;
-    align-self: center;
+    max-width: 34rem;
   }
 
   .copy {
     display: grid;
-    gap: var(--s-4);
+    gap: var(--s-3);
     justify-items: start;
-    align-self: end;
-    max-width: 44rem;
+  }
+
+  .tag {
+    font-family: var(--display);
+    font-size: clamp(1.9rem, 1.3rem + 2vw, 2.9rem);
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .lead {
+    max-width: 30rem;
+    color: var(--muted);
+    margin-bottom: var(--s-2);
+  }
+
+  .hero-side {
+    margin-top: var(--s-2);
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .hero-side .hint {
+    display: block;
+    font-weight: 400;
+    color: var(--muted);
   }
 
   .kind {
     display: flex;
-    align-items: center;
-    gap: 0.6em;
-    color: var(--text);
-  }
-
-  .dot {
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: var(--accent);
-  }
-
-  .xp-project h2 {
-    font-size: clamp(3.25rem, 1.6rem + 7.4vw, 8.5rem);
-    line-height: 0.92;
-    letter-spacing: -0.025em;
-  }
-
-  .xp-project h2.long {
-    max-width: 9ch;
-    font-size: clamp(2.9rem, 1.5rem + 5.2vw, 6rem);
-    line-height: 0.94;
-  }
-
-  .line {
-    max-width: 34ch;
-    font-size: var(--t-lede);
-    line-height: 1.35;
-    color: var(--text);
-  }
-
-  .glance {
-    align-self: end;
-    display: grid;
-    margin: 0;
-  }
-
-  .glance > div {
-    padding-block: 0.85rem;
-    border-top: 1px solid var(--line);
-  }
-
-  .glance dt {
-    font-size: var(--t-small);
+    flex-wrap: wrap;
+    gap: 0 0.9em;
+    font-weight: 600;
     color: var(--muted);
   }
 
-  .glance dd {
-    margin-top: 0.2rem;
-    font-family: var(--serif);
-    font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem);
-    line-height: 1.05;
+  .kind .num {
+    color: var(--text);
   }
 
+  .xp-project h2 {
+    max-width: 14ch;
+    font-size: clamp(2.6rem, 1.2rem + 5.4vw, 6rem);
+    font-weight: 900;
+    line-height: 0.9;
+    text-transform: uppercase;
+  }
+
+  .line {
+    max-width: 28rem;
+    font-size: clamp(1rem, 0.95rem + 0.3vw, 1.1875rem);
+    line-height: 1.42;
+  }
+
+  .glance {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+    gap: 0 clamp(1.25rem, 2.4vw, 2.25rem);
+    margin-block: var(--s-1) var(--s-2);
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--line);
+  }
+
+  .glance > div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+  }
+
+  .glance dd {
+    font-family: var(--display);
+    font-size: clamp(1.8rem, 1.3rem + 1.4vw, 2.6rem);
+    font-weight: 800;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .glance dt {
+    margin-top: 0.3rem;
+    max-width: 13ch;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: var(--muted);
+  }
+
+  /* Stage form. It applies from the first paint, before any script has run, so the
+     page never jumps from the column to the stage. */
   @media (prefers-reduced-motion: no-preference) {
-    /* Pinned form. It applies from the first paint, before any script has run, so the
-       page never jumps from the stacked form to this one. */
-
-    :global(.js) .xp {
-      height: calc((var(--count) + 1) * 100svh);
-    }
-
     :global(.js) .xp .xp-stage {
-      position: sticky;
-      top: 0;
+      position: relative;
       height: 100svh;
+      min-height: 34rem;
       overflow: hidden;
       isolation: isolate;
+      transition: background-color 1.1s var(--ease);
+      /* Where the model stands. The scene reads this from the spot element. */
+      --spot-d: min(60svh, 44vw);
+      --spot-x: 69%;
+      --spot-y: 52%;
     }
 
-    :global(.js) .xp .xp-bg {
-      display: block;
-      position: absolute;
-      inset: 0;
+    :global(.js) .xp .xp-stage[data-theme='ink'] {
+      background: #0c1230;
+      --muted: #b4bde4;
     }
 
-    :global(.js) .xp .xp-lens {
+    :global(.js) .xp .xp-spot {
       display: block;
       position: absolute;
-      left: var(--lens-x, 54%);
-      top: var(--lens-y, 50%);
-      width: min(74svh, 92vw);
+      left: var(--spot-x);
+      top: var(--spot-y);
+      width: var(--spot-d);
       aspect-ratio: 1;
-      border-radius: 50%;
       translate: -50% -50%;
-      scale: var(--lens, 1);
-      background: radial-gradient(circle at 32% 20%, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.02) 52%, rgb(255 255 255 / 0.1) 100%);
-      box-shadow:
-        inset 0 0 0 1px rgb(255 255 255 / 0.34),
-        inset 0 -3rem 6rem rgb(255 255 255 / 0.08),
-        0 3rem 8rem rgb(0 0 0 / 0.22);
-      will-change: scale;
+      pointer-events: none;
+    }
+
+    /* Oversized type that sits behind the models. */
+    :global(.js) .xp .xp-big > * {
+      position: absolute;
+      left: var(--gutter);
+      top: calc(var(--nav-h) + 1vh);
+      margin: 0;
+      padding: 0;
+      pointer-events: none;
+    }
+
+    :global(.js) .xp .xp-big span {
+      display: block;
+      overflow: hidden;
+      padding-top: 0.07em;
+    }
+
+    :global(.js) .xp .xp-big i {
+      display: block;
+      font-style: normal;
+      transform: translateY(108%);
+      transition: transform 0.55s cubic-bezier(0.6, 0, 0.8, 0.2);
+    }
+
+    :global(.js) .xp .xp-big [data-on] i {
+      transform: none;
+      transition: transform 1.1s var(--ease) 0.35s;
+    }
+
+    :global(.js) .xp .xp-big [data-on] span + span i {
+      transition-delay: 0.5s;
+    }
+
+    :global(.js) .xp .outline {
+      display: block;
+      left: 0;
+      right: 0;
+      top: calc(var(--nav-h) + 3vh);
+      text-align: center;
+      font-family: var(--display);
+      font-size: min(calc(172vw / var(--n, 10)), 38vh);
+      font-weight: 900;
+      line-height: 0.85;
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: transparent;
+      -webkit-text-stroke: 2px rgb(197 206 238 / 0.5);
     }
 
     :global(.js) .xp .xp-canvas {
@@ -526,7 +694,7 @@ const total = String(projects.length).padStart(2, '0');
       width: 100%;
       height: 100%;
       opacity: 0;
-      pointer-events: none;
+      touch-action: pan-y;
       transition: opacity 0.8s var(--ease);
     }
 
@@ -537,26 +705,75 @@ const total = String(projects.length).padStart(2, '0');
     :global(.js) .xp .xp-panel {
       position: absolute;
       inset: 0;
-      min-height: 0;
+      align-content: end;
+      padding: 0 var(--gutter) calc(var(--bar) + 1.25rem);
       background: none;
-      padding-bottom: 6.25rem;
-      will-change: opacity;
+      pointer-events: none;
+      visibility: hidden;
+      transition: visibility 0s 0.4s;
+    }
+
+    :global(.js) .xp .xp-panel[data-on] {
+      visibility: visible;
+      transition: none;
+    }
+
+    :global(.js) .xp .copy {
+      pointer-events: auto;
+    }
+
+    /* Each line of text leaves quickly and arrives in turn. */
+    :global(.js) .xp .copy > * {
+      opacity: 0;
+      translate: 0 1.4rem;
+      transition:
+        opacity 0.3s ease,
+        translate 0.3s ease;
+    }
+
+    :global(.js) .xp [data-on] .copy > * {
+      opacity: 1;
+      translate: none;
+      transition:
+        opacity 0.7s var(--ease) calc(0.5s + var(--i, 0) * 0.07s),
+        translate 0.7s var(--ease) calc(0.5s + var(--i, 0) * 0.07s);
+    }
+
+    :global(.js) .xp .copy > :nth-child(2) {
+      --i: 1;
+    }
+
+    :global(.js) .xp .copy > :nth-child(3) {
+      --i: 2;
+    }
+
+    :global(.js) .xp .copy > :nth-child(4) {
+      --i: 3;
+    }
+
+    :global(.js) .xp .copy > :nth-child(5) {
+      --i: 4;
     }
 
     :global(.js) .xp .xp-project {
-      opacity: 0;
-      visibility: hidden;
+      /* The text keeps to the left of the model, with a gap, at every width. */
+      padding-right: calc(100% - var(--spot-x) + var(--spot-d) / 2 + 1.5rem);
     }
 
     :global(.js) .xp .xp-poster {
       position: absolute;
-      left: var(--lens-x, 54%);
-      top: var(--lens-y, 50%);
-      width: min(92svh, 96vw);
+      left: var(--spot-x);
+      top: var(--spot-y);
+      width: calc(var(--spot-d) * 1.42);
       max-width: none;
-      translate: -50% -50%;
+      translate: -50% -46%;
       z-index: -1;
-      transition: opacity 0.6s var(--ease);
+      opacity: 0;
+      transition: opacity 0.5s var(--ease);
+    }
+
+    :global(.js) .xp [data-on] .xp-poster {
+      opacity: 1;
     }
 
     :global(.js) .xp .xp-poster.overview {
@@ -564,6 +781,7 @@ const total = String(projects.length).padStart(2, '0');
       top: 50%;
       width: 100%;
       height: 100%;
+      translate: -50% -50%;
       object-fit: cover;
     }
 
@@ -571,171 +789,246 @@ const total = String(projects.length).padStart(2, '0');
       opacity: 0;
     }
 
-    :global(.js) .xp .hero-copy {
-      translate: 0 var(--rise, 0);
-    }
-
-    :global(.js) .xp .copy,
-    :global(.js) .xp .glance {
-      translate: 0 var(--slide, 0);
-    }
-
-    :global(.js) .xp .glance {
-      align-self: center;
-    }
-
-    :global(.js) .xp .xp-rail {
+    :global(.js) .xp .xp-tip {
+      display: block;
       position: absolute;
-      left: 50%;
-      bottom: 1.25rem;
-      z-index: 3;
-      display: flex;
-      gap: 0.2rem;
-      max-width: calc(100% - 2 * var(--gutter));
-      padding: 0.3rem;
+      left: 0;
+      top: 0;
+      z-index: 4;
+      margin: -4.4rem 0 0 -1rem;
+      padding: 0.4rem 0.9rem;
       border-radius: 999px;
-      background: rgb(8 13 43 / 0.5);
-      box-shadow: inset 0 0 0 1px var(--line);
-      backdrop-filter: blur(16px) saturate(1.3);
-      translate: -50% 0;
-      overflow-x: auto;
-      scrollbar-width: none;
-      opacity: var(--arrive, 0);
-      pointer-events: none;
-    }
-
-    :global(.js) .xp [data-phase='projects'] .xp-rail {
-      pointer-events: auto;
-    }
-
-    .xp-rail a {
-      flex: none;
-      display: inline-flex;
-      align-items: center;
-      min-height: 2.75rem;
-      padding-inline: 1rem;
-      border-radius: 999px;
-      font-size: 0.875rem;
-      font-weight: 520;
-      color: var(--text);
-      text-decoration: none;
+      background: #ff5b14;
+      font-family: var(--display);
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #0c1230;
       white-space: nowrap;
-      transition:
-        background 0.25s var(--ease),
-        color 0.25s var(--ease);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s var(--ease);
     }
 
-    .xp-rail a:hover {
-      background: rgb(246 243 236 / 0.16);
+    :global(.js) .xp .xp-tip[data-on='true'] {
+      opacity: 1;
     }
 
-    .xp-rail a[aria-current] {
-      background: #f6f3ec;
-      color: #0a0f2e;
-    }
-
-    :global(.js) .xp .xp-tools {
+    :global(.js) .xp .xp-ctrl {
       position: absolute;
       right: var(--gutter);
-      top: calc(var(--nav-h) + 0.75rem);
+      bottom: calc(var(--bar) + 1.25rem);
       z-index: 3;
       display: flex;
       align-items: center;
-      gap: var(--s-3);
+      gap: 0.75rem;
     }
 
-    .badge {
-      color: var(--muted);
+    :global(.js) .xp [data-slide='0'] .xp-ctrl .round,
+    :global(.js) .xp [data-slide='0'] .xp-ctrl .count {
+      display: none;
     }
 
-    .tool {
-      min-height: 2.75rem;
-      padding: 0 1rem;
-      border: 0;
-      border-radius: 999px;
-      background: rgb(8 13 43 / 0.45);
-      box-shadow: inset 0 0 0 1px var(--line);
-      font-size: 0.8125rem;
-      font-weight: 520;
-      color: var(--text);
-      cursor: pointer;
-      backdrop-filter: blur(12px);
+    :global(.js) .xp [data-slide='0'] .xp-ctrl {
+      bottom: auto;
+      top: calc(var(--nav-h) + 0.5rem);
     }
 
-    .tool:hover,
-    .tool[aria-pressed='true'] {
-      background: #f6f3ec;
-      color: #0a0f2e;
-    }
-
-    :global(.js) .xp .xp-cue {
+    :global(.js) .xp .xp-tabs {
       position: absolute;
-      left: 50%;
-      bottom: 1.5rem;
+      inset: auto 0 0;
       z-index: 3;
-      display: grid;
-      place-items: center;
-      width: 3.25rem;
-      height: 3.25rem;
-      border-radius: 50%;
-      background: rgb(246 243 236 / 0.14);
-      box-shadow: inset 0 0 0 1px var(--line-strong);
-      backdrop-filter: blur(10px);
-      font-size: 1.1rem;
-      color: var(--text);
-      text-decoration: none;
-      translate: -50% 0;
-      opacity: calc(1 - var(--arrive, 0) * 4);
+      display: flex;
+      height: var(--bar);
+      padding-inline: var(--gutter);
+      border-top: 1px solid var(--line);
+      overflow-x: auto;
+      scrollbar-width: none;
     }
 
-    :global(.js) .xp [data-phase='projects'] .xp-cue {
-      visibility: hidden;
+    /* Narrow screens: the model stands above the text. */
+    @media (max-width: 62rem) {
+      :global(.js) .xp .xp-stage {
+        --spot-d: min(38svh, 78vw);
+        --spot-x: 50%;
+        --spot-y: calc(var(--nav-h) + 5rem + var(--spot-d) / 2);
+      }
+
+      :global(.js) .xp .xp-project {
+        padding-right: var(--gutter);
+      }
+
+      :global(.js) .xp .xp-ctrl {
+        bottom: auto;
+        top: calc(var(--nav-h) + 0.5rem);
+      }
+
+      :global(.js) .xp .xp-ctrl .count,
+      :global(.js) .xp .badge {
+        display: none;
+      }
+
+      :global(.js) .xp .outline {
+        top: calc(var(--nav-h) + 4.25rem);
+        font-size: min(calc(172vw / var(--n, 10)), 20vh);
+      }
+
+      :global(.js) .xp .xp-big h1 {
+        top: calc(var(--nav-h) + 3.75rem);
+        font-size: min(21.5vw, 18vh);
+      }
+
+      /* The still overview sits between the name and the text. */
+      :global(.js) .xp .xp-poster.overview {
+        top: 30%;
+        height: 32%;
+        translate: -50% 0;
+        object-position: 72% 64%;
+      }
+
+      :global(.js) .xp .xp-hero .btn:nth-child(3) {
+        display: none;
+      }
+
     }
   }
 
-  @media (max-width: 62rem) {
-    .xp-project {
-      grid-template-columns: 1fr;
-    }
+  .xp-tabs a {
+    position: relative;
+    flex: 1 0 auto;
+    display: flex;
+    align-items: center;
+    padding: 0 1rem 0 0;
+    margin-right: 1rem;
+    font-family: var(--display);
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.2s var(--ease);
+  }
 
+  .xp-tabs a:hover,
+  .xp-tabs a[aria-current] {
+    color: var(--text);
+  }
+
+  /* The line over the current tab fills while its project is on stage. */
+  .xp-tabs a::before,
+  .xp-tabs a::after {
+    content: '';
+    position: absolute;
+    inset: 0 1rem auto 0;
+    height: 4px;
+    transform-origin: 0 50%;
+  }
+
+  .xp-tabs a[aria-current]::before {
+    background: rgb(243 238 227 / 0.35);
+  }
+
+  .xp-tabs a[aria-current]::after {
+    background: #ff5b14;
+    scale: var(--t, 1) 1;
+  }
+
+  .round {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border: 2px solid var(--text);
+    border-radius: 50%;
+    background: none;
+    color: var(--text);
+    cursor: pointer;
+    transition:
+      background 0.2s var(--ease),
+      color 0.2s var(--ease);
+  }
+
+  .round:hover {
+    background: var(--text);
+    color: #0c1230;
+  }
+
+  .round svg {
+    width: 1.35rem;
+    height: 1.35rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .count {
+    min-width: 4.6rem;
+    text-align: center;
+    font-weight: 600;
+  }
+
+  .badge {
+    margin-right: 0.25rem;
+    font-size: var(--t-small);
+    color: var(--muted);
+  }
+
+  .pill {
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    border: 2px solid var(--text);
+    border-radius: 999px;
+    background: none;
+    font-family: var(--display);
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .pill:hover,
+  .pill[aria-pressed='true'] {
+    background: var(--text);
+    color: #0c1230;
+  }
+
+  @media (max-width: 46rem) {
     .glance {
       display: none;
     }
 
-    :global(.js) .xp .xp-tools .badge {
-      display: none;
+    .round {
+      width: 2.75rem;
+      height: 2.75rem;
     }
   }
 
-  @media (max-width: 46rem) {
-    :global(.js) .xp .xp-stage {
-      --lens-x: 50%;
-      --lens-y: 41%;
+  /* Short windows: smaller type, so the text never reaches the model or the tabs. */
+  @media (max-height: 50rem) and (min-width: 46rem) {
+    .xp-big h1 {
+      font-size: min(21.5vw, 22vh);
     }
 
-    :global(.js) .xp .xp-panel {
-      padding-bottom: 5.5rem;
-    }
-
-    .line {
-      font-size: 1.0625rem;
-    }
-
-    :global(.js) .xp .xp-rail {
-      left: var(--gutter);
-      right: var(--gutter);
-      translate: none;
-      max-width: none;
-    }
-  }
-
-  @media (max-height: 44rem) and (min-width: 46rem) {
     .xp-project h2 {
-      font-size: clamp(3rem, 1.5rem + 5vw, 5.5rem);
+      font-size: clamp(2.4rem, 1rem + 4vw, 4.5rem);
     }
 
-    .headline {
-      font-size: clamp(3rem, 1.2rem + 6vw, 6rem);
+    .glance dd {
+      font-size: 1.7rem;
+    }
+
+    .tag {
+      font-size: clamp(1.7rem, 1.2rem + 1.6vw, 2.4rem);
+    }
+  }
+
+  @media (max-height: 42rem) and (min-width: 46rem) {
+    .glance {
+      display: none;
     }
   }
 </style>

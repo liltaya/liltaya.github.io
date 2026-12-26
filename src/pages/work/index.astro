@@ -1,135 +1,341 @@
 ---
-import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
-import { image, projects } from '../../content/projects';
+import PageHero from '../../components/PageHero.astro';
+import { projects } from '../../content/projects';
+
+// The three groups the projects fall into, read from each project's own "team" line.
+const groupOf = (team: string): 'solo' | 'team' | 'new' => (team.startsWith('Solo') ? 'solo' : /team/i.test(team) ? 'team' : 'new');
+const tiles = projects.map((project, index) => ({ project, index, group: groupOf(project.team) }));
+const count = (group: string): number => tiles.filter((tile) => tile.group === group).length;
+const filters = [
+  { key: 'all', label: 'All', total: tiles.length },
+  { key: 'new', label: 'Newest', total: count('new') },
+  { key: 'solo', label: 'Built alone', total: count('solo') },
+  { key: 'team', label: 'SFU teams', total: count('team') },
+];
 ---
 
 <Base title="Work" description="Seven projects by Taisiia Mamenko: a simulated forging cell, a validated flow solver, a local CI runner, a Qt6 analytics desktop app, a Flask service with a log analyzer, a stair-climbing robot and a C++ card game.">
-  <header class="wrap head">
-    <span class="label"><b>Work</b> · 2025 to 2026</span>
-    <h1>Seven projects.</h1>
-    <p class="lede muted">Three designed and built alone, two made with SFU teams, and the two newest, FORGE and AERO. Each page shows the software running and says how its numbers were measured.</p>
-  </header>
+  <PageHero label="Work, 2025 to 2026" lines={['Seven', 'projects.']} theme="dark">
+    <p slot="lede">Three designed and built alone, two made with SFU teams, and the two newest, FORGE and AERO. Each page shows the software running and says how its numbers were measured.</p>
+    <div class="pills filters no-print" role="group" aria-label="Show projects" data-filters hidden>
+      {
+        filters.map((filter) => (
+          <button type="button" data-filter={filter.key} aria-pressed={filter.key === 'all' ? 'true' : 'false'}>
+            {filter.label} <span class="num">{filter.total}</span>
+          </button>
+        ))
+      }
+    </div>
+  </PageHero>
 
   <div class="wrap">
-    <ol class="list">
+    <p class="sr-only" role="status" data-status></p>
+    <ol class="tiles" data-tiles>
       {
-        projects.map((project, index) => (
-          <li>
-            <a href={`/work/${project.slug}/`}>
-              <span class="num n">{String(index + 1).padStart(2, '0')}</span>
-              <span class="body">
+        tiles.map(({ project, index, group }) => (
+          <li data-group={group}>
+            <a class:list={['tile', index % 2 === 0 ? 'cobalt' : 'dark']} href={`/work/${project.slug}/`} data-pointer>
+              <span class="big" aria-hidden="true">{project.name}</span>
+              <span class="art" aria-hidden="true">
+                <img src={`/posters/${project.model}-800.webp`} width="1600" height="1000" alt="" loading={index < 3 ? 'eager' : 'lazy'} />
+              </span>
+              <span class="top">
+                <span class="num">{String(index + 1).padStart(2, '0')}</span> {project.kind}
+              </span>
+              <span class="text">
                 <span class="name">{project.name}</span>
                 <span class="line">{project.line}</span>
-                <span class="label">{project.kind} · {project.period} · {project.team}</span>
-                <span class="stack mono">{project.stack.join(' · ')}</span>
+                <span class="meta">
+                  {project.period} · {project.team}
+                </span>
+                <span class="stack">
+                  {project.stack.slice(0, 5).map((item) => (
+                    <span>{item}</span>
+                  ))}
+                </span>
               </span>
-              <span class="media">
-                <Image src={image(project.cover)} widths={[320, 640]} sizes="(max-width: 54rem) 100vw, 20rem" alt="" loading={index < 2 ? 'eager' : 'lazy'} />
+              <span class="go" aria-hidden="true">
+                →
               </span>
-              <span class="go" aria-hidden="true">→</span>
             </a>
           </li>
         ))
       }
     </ol>
   </div>
+
+  <script>
+    const bar = document.querySelector<HTMLElement>('[data-filters]');
+    const list = document.querySelector<HTMLElement>('[data-tiles]');
+    const status = document.querySelector<HTMLElement>('[data-status]');
+    if (bar && list) {
+      bar.hidden = false;
+      const buttons = [...bar.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+      const items = [...list.querySelectorAll<HTMLElement>('li')];
+      const apply = (key: string): void => {
+        let shown = 0;
+        for (const item of items) {
+          const on = key === 'all' || item.dataset.group === key;
+          item.hidden = !on;
+          item.classList.remove('wait');
+          if (on) shown += 1;
+        }
+        list.classList.toggle('filtered', key !== 'all');
+        for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.filter === key));
+        if (status) status.textContent = `${shown} of ${items.length} projects shown.`;
+      };
+      for (const button of buttons) {
+        button.addEventListener('click', () => {
+          const key = button.dataset.filter ?? 'all';
+          const run = (): void => apply(key);
+          const doc = document as Document & { startViewTransition?: (callback: () => void) => unknown };
+          if (doc.startViewTransition && matchMedia('(prefers-reduced-motion: no-preference)').matches) doc.startViewTransition(run);
+          else run();
+        });
+      }
+    }
+  </script>
 </Base>
 
 <style>
-  .head {
-    display: grid;
-    gap: var(--s-5);
-    padding-block: calc(var(--nav-h) + var(--s-7)) var(--s-7);
+  .filters {
+    margin-top: var(--s-2);
   }
 
-  .list {
-    margin: 0 0 var(--s-10);
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.75rem, 1.4vw, 1.25rem);
+    margin: clamp(1.25rem, 2.4vw, 2rem) 0 var(--s-9);
     padding: 0;
     list-style: none;
-    border-top: 1px solid var(--line-strong);
   }
 
-  .list a {
+  .tiles li {
     display: grid;
-    grid-template-columns: 3.5rem minmax(0, 1fr) 20rem 2rem;
-    gap: clamp(1rem, 2vw, 2rem);
-    align-items: center;
-    padding-block: var(--s-6);
-    border-bottom: 1px solid var(--line);
-    text-decoration: none;
-    transition: background 0.2s var(--ease);
   }
 
-  .list a:hover {
-    background: var(--cyan-wash);
+  .tiles:not(.filtered) li:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .tile {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: var(--s-5);
+    min-height: clamp(24rem, 36vw, 30rem);
+    padding: clamp(1.25rem, 2.2vw, 2rem);
+    border-radius: var(--r);
+    background: var(--obsidian);
+    color: var(--text);
+    text-decoration: none;
+    overflow: hidden;
+    transform: perspective(70rem) rotateX(calc(var(--py, 0) * -1.6deg)) rotateY(calc(var(--px, 0) * 2deg));
+    transition:
+      transform 0.35s var(--ease),
+      box-shadow 0.35s var(--ease);
+  }
+
+  .tile:hover {
+    color: var(--text);
+    box-shadow: 0 1.5rem 3rem rgb(12 18 48 / 0.3);
+  }
+
+  /* The project's name again, outlined and oversized, behind its model. */
+  .big {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0.1em;
+    z-index: -2;
+    font-family: var(--display);
+    font-size: clamp(6rem, 17vw, 16rem);
+    font-weight: 900;
+    line-height: 0.85;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 2px rgb(197 206 238 / 0.26);
+    translate: calc(var(--px, 0) * 16px - 0.04em) 0;
+    transition: translate 0.6s var(--ease);
+  }
+
+  .art {
+    position: absolute;
+    right: clamp(-2rem, -1vw, 0rem);
+    top: 50%;
+    z-index: -1;
+    width: min(27rem, 60%);
+    aspect-ratio: 16 / 10;
+    translate: calc(var(--px, 0) * -12px) calc(-50% + var(--py, 0) * -8px);
+    transition:
+      translate 0.5s var(--ease),
+      scale 0.5s var(--ease);
+  }
+
+  .art img {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 128%;
+    max-width: none;
+    height: auto;
+    translate: -50% -50%;
+  }
+
+  .tile:hover .art {
+    scale: 1.07;
+  }
+
+  .top {
+    display: flex;
+    gap: 0.8em;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .top .num {
     color: var(--text);
   }
 
-  .n {
-    align-self: start;
-    padding-top: 0.6rem;
-    font-size: var(--t-small);
-    color: var(--cyan);
-  }
-
-  .body {
+  .text {
     display: grid;
-    gap: var(--s-2);
+    gap: var(--s-3);
+    align-content: end;
+    justify-items: start;
+    max-width: min(28rem, 58%);
   }
 
   .name {
-    font-family: var(--serif);
-    font-size: var(--t-h1);
-    line-height: 0.98;
-    letter-spacing: -0.02em;
+    font-family: var(--display);
+    font-size: clamp(2.6rem, 1.4rem + 3.4vw, 4.75rem);
+    font-weight: 900;
+    line-height: 0.9;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+
+  li:first-child .name {
+    font-size: clamp(3.2rem, 1.4rem + 6vw, 7.5rem);
+  }
+
+  /* Half-width tiles: the model stands in the top right corner, the text below it. */
+  @media (min-width: 40.01rem) {
+    .tiles li:not(:first-child) .tile,
+    .tiles.filtered .tile {
+      min-height: 31rem;
+    }
+
+    .tiles li:not(:first-child) .art,
+    .tiles.filtered .art {
+      top: 0.5rem;
+      right: -0.5rem;
+      width: min(24rem, 64%);
+      translate: calc(var(--px, 0) * -12px) calc(var(--py, 0) * -8px);
+    }
+
+    .tiles li:not(:first-child) .text,
+    .tiles.filtered .text {
+      max-width: none;
+      padding-right: 4.75rem;
+    }
+
+    .tiles li:not(:first-child) .big,
+    .tiles.filtered .big {
+      font-size: clamp(5rem, 11vw, 10rem);
+    }
+
+    .tiles li:not(:first-child) .name,
+    .tiles.filtered .name {
+      font-size: clamp(2.4rem, 1.2rem + 2.6vw, 3.9rem);
+    }
   }
 
   .line {
-    max-width: 52ch;
+    font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+    line-height: 1.4;
+  }
+
+  .meta {
+    font-size: var(--t-small);
     color: var(--muted);
   }
 
   .stack {
-    font-size: var(--t-small);
-    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
   }
 
-  .media {
-    border-radius: var(--r-s);
-    box-shadow: 0 0 0 1px var(--line);
-    background: var(--graphite);
-    overflow: hidden;
-  }
-
-  .media :global(img) {
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-    object-position: top left;
+  .stack span {
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    font-size: 0.78rem;
+    font-weight: 600;
   }
 
   .go {
-    color: var(--cyan);
-    font-size: 1.25rem;
-    transition: transform 0.2s var(--ease);
+    position: absolute;
+    right: clamp(1.25rem, 2.2vw, 2rem);
+    bottom: clamp(1.25rem, 2.2vw, 2rem);
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border: 2px solid var(--text);
+    border-radius: 50%;
+    font-size: 1.2rem;
+    transition:
+      background 0.25s var(--ease),
+      border-color 0.25s var(--ease),
+      color 0.25s var(--ease),
+      translate 0.25s var(--ease);
   }
 
-  .list a:hover .go {
-    transform: translateX(4px);
+  .tile:hover .go {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: var(--ink);
+    translate: 4px 0;
   }
 
-  @media (max-width: 54rem) {
-    .list a {
-      grid-template-columns: 2.5rem minmax(0, 1fr);
+  @media (max-width: 62rem) {
+    .tiles {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .tile {
+      min-height: 0;
+      padding-top: 56vw;
     }
 
-    .media {
-      grid-column: 2;
+    .art {
+      top: 1.5rem;
+      right: 50%;
+      width: 80vw;
+      translate: 50% 0;
+    }
+
+    .top {
+      position: absolute;
+      left: 1.25rem;
+      top: 1.25rem;
+    }
+
+    .text {
+      max-width: none;
+      padding-bottom: 4.5rem;
     }
 
     .go {
-      display: none;
+      left: 1.25rem;
+      right: auto;
     }
   }
 </style>

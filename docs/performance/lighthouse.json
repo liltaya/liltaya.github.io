@@ -9,76 +9,76 @@
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100,
-      "fcp_ms": 902,
-      "lcp_ms": 1202,
-      "tbt_ms": 27,
-      "cls": 0,
+      "fcp_ms": 905,
+      "lcp_ms": 1205,
+      "tbt_ms": 0,
+      "cls": 0.003,
       "transfer_kb": 309
     },
     {
       "path": "/",
       "form": "desktop",
-      "performance": 89,
+      "performance": 88,
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100,
-      "fcp_ms": 295,
-      "lcp_ms": 365,
-      "tbt_ms": 269,
-      "cls": 0.001,
-      "transfer_kb": 612
+      "fcp_ms": 248,
+      "lcp_ms": 344,
+      "tbt_ms": 287,
+      "cls": 0,
+      "transfer_kb": 475
     },
     {
-      "path": "/work/forge/",
+      "path": "/work/",
       "form": "mobile",
       "performance": 100,
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100,
-      "fcp_ms": 1206,
-      "lcp_ms": 1206,
-      "tbt_ms": 2,
-      "cls": 0,
-      "transfer_kb": 286
-    },
-    {
-      "path": "/work/forge/",
-      "form": "desktop",
-      "performance": 100,
-      "accessibility": 100,
-      "bestPractices": 100,
-      "seo": 100,
-      "fcp_ms": 387,
-      "lcp_ms": 438,
-      "tbt_ms": 1,
-      "cls": 0,
-      "transfer_kb": 452
-    },
-    {
-      "path": "/work/aero/",
-      "form": "mobile",
-      "performance": 100,
-      "accessibility": 100,
-      "bestPractices": 100,
-      "seo": 100,
-      "fcp_ms": 928,
+      "fcp_ms": 922,
       "lcp_ms": 1278,
       "tbt_ms": 0,
-      "cls": 0.001,
-      "transfer_kb": 200
+      "cls": 0,
+      "transfer_kb": 264
     },
     {
-      "path": "/work/aero/",
+      "path": "/work/",
       "form": "desktop",
       "performance": 100,
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100,
-      "fcp_ms": 273,
-      "lcp_ms": 304,
+      "fcp_ms": 240,
+      "lcp_ms": 240,
       "tbt_ms": 0,
       "cls": 0,
-      "transfer_kb": 359
+      "transfer_kb": 280
+    },
+    {
+      "path": "/work/forge/",
+      "form": "mobile",
+      "performance": 96,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "fcp_ms": 1084,
+      "lcp_ms": 2705,
+      "tbt_ms": 0,
+      "cls": 0,
+      "transfer_kb": 297
+    },
+    {
+      "path": "/work/forge/",
+      "form": "desktop",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "fcp_ms": 289,
+      "lcp_ms": 289,
+      "tbt_ms": 1,
+      "cls": 0,
+      "transfer_kb": 466
     },
     {
       "path": "/lab/",
@@ -87,11 +87,11 @@
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100,
-      "fcp_ms": 1107,
-      "lcp_ms": 1107,
-      "tbt_ms": 0,
+      "fcp_ms": 1097,
+      "lcp_ms": 1508,
+      "tbt_ms": 14,
       "cls": 0,
-      "transfer_kb": 169
+      "transfer_kb": 201
     },
     {
       "path": "/lab/",
@@ -100,11 +100,11 @@
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100,
-      "fcp_ms": 288,
-      "lcp_ms": 288,
+      "fcp_ms": 287,
+      "lcp_ms": 369,
       "tbt_ms": 0,
       "cls": 0,
-      "transfer_kb": 169
+      "transfer_kb": 346
     },
     {
       "path": "/recruiter/",
@@ -113,11 +113,11 @@
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100,
-      "fcp_ms": 905,
-      "lcp_ms": 905,
+      "fcp_ms": 904,
+      "lcp_ms": 904,
       "tbt_ms": 0,
       "cls": 0,
-      "transfer_kb": 133
+      "transfer_kb": 147
     },
     {
       "path": "/recruiter/",
@@ -126,11 +126,11 @@
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100,
-      "fcp_ms": 247,
-      "lcp_ms": 247,
+      "fcp_ms": 246,
+      "lcp_ms": 246,
       "tbt_ms": 0,
       "cls": 0,
-      "transfer_kb": 133
+      "transfer_kb": 147
     }
   ]
 }

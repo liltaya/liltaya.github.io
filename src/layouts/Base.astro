@@ -1,11 +1,9 @@
 ---
-import '@fontsource/instrument-serif/400.css';
-import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource-variable/instrument-sans/wdth.css';
 import '@fontsource-variable/jetbrains-mono/wght.css';
 import '../styles/global.css';
 import sansUrl from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wdth-normal.woff2?url';
-import serifUrl from '@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url';
+import displayUrl from '../assets/fonts/big-shoulders.woff2?url';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../lib/site';
@@ -20,7 +18,7 @@ interface Props {
   theme?: 'dark' | 'light';
 }
 
-const { title, description = site.description, image = '/og/home.png', type = 'website', jsonLd, bare = false, theme = 'dark' } = Astro.props;
+const { title, description = site.description, image = '/og/home.png', type = 'website', jsonLd, bare = false, theme = 'light' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, site.url).href;
 const fullTitle = title === site.name ? `${site.name}, Engineering Science` : `${title} | ${site.name}`;
 const person = {
@@ -47,7 +45,7 @@ const person = {
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta name="theme-color" content={theme === 'light' ? '#f4f1ea' : '#080d2b'} />
+    <meta name="theme-color" content={'#1e33b8'} />
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:url" content={canonical} />
@@ -58,19 +56,22 @@ const person = {
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" href={sansUrl} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={serifUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={displayUrl} as="font" type="font/woff2" crossorigin />
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd ?? person)} />
     <slot name="head" />
   </head>
-  <body class={theme === 'light' ? 'light' : undefined}>
+  <body class={theme}>
     <a class="skip no-print" href="#main">Skip to content</a>
     {!bare && <Nav />}
     <main id="main" tabindex="-1">
       <slot />
     </main>
     {!bare && <Footer />}
+    <script>
+      import '../scripts/site';
+    </script>
   </body>
 </html>

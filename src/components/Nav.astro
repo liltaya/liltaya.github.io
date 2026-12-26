@@ -5,11 +5,12 @@ const path = Astro.url.pathname;
 const isCurrent = (href: string) => path === href || (href !== '/' && path.startsWith(href));
 ---
 
-<header class="nav no-print">
+<header class="nav dark no-print">
+  <div class="progress" data-progress aria-hidden="true"></div>
   <div class="wrap bar">
     <a class="mark" href="/">
       <span class="glyph" aria-hidden="true"><i></i><i></i></span>
-      <span class="name" aria-hidden="true">Taisiia<br />Mamenko</span>
+      <span class="name" aria-hidden="true">Taisiia Mamenko</span>
       <span class="sr-only">{site.name}, home</span>
     </a>
     <nav aria-label="Primary">
@@ -46,12 +47,23 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
     pointer-events: none;
   }
 
+  /* Reading progress: a line at the very top of the window. */
+  .progress {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4px;
+    background: var(--orange);
+    transform-origin: 0 50%;
+    scale: var(--read, 0) 1;
+  }
+
   .bar {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
+    justify-content: space-between;
+    gap: 0.75rem;
     height: 100%;
-    padding-top: 0.9rem;
+    max-width: none;
   }
 
   .bar > * {
@@ -61,61 +73,61 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
   .mark {
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
     min-height: 2.75rem;
-    margin-right: auto;
-    text-decoration: none;
-    color: var(--text);
-  }
-
-  .glyph {
-    display: inline-flex;
-    gap: 3px;
-  }
-
-  .glyph i {
-    width: 1.15rem;
-    height: 1.15rem;
-    background: currentcolor;
-  }
-
-  .glyph i:first-child {
-    border-radius: 0.3rem;
-  }
-
-  .glyph i:last-child {
-    border-radius: 50%;
-  }
-
-  .name {
-    font-size: 0.72rem;
-    font-weight: 650;
-    line-height: 1.02;
-    letter-spacing: 0.06em;
+    padding-inline: 1rem;
+    border-radius: 999px;
+    background: var(--ink);
+    box-shadow: inset 0 0 0 1px rgb(243 238 227 / 0.2);
+    font-family: var(--display);
+    font-size: 1.4rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.01em;
     text-transform: uppercase;
+    text-decoration: none;
+    color: var(--bone);
+    white-space: nowrap;
+    transition:
+      background 0.2s var(--ease),
+      color 0.2s var(--ease);
+  }
+
+  .mark:hover {
+    background: var(--orange);
+    color: var(--ink);
+  }
+
+  .glyph,
+  .name br {
+    display: none;
+  }
+
+  nav {
+    margin-left: auto;
   }
 
   ul {
     display: flex;
-    gap: 0.3rem;
+    gap: 2px;
     margin: 0;
-    padding: 0;
+    padding: 5px;
     list-style: none;
+    border-radius: 999px;
+    background: var(--ink);
+    box-shadow: inset 0 0 0 1px rgb(243 238 227 / 0.2);
   }
 
   nav a,
   .cv {
     display: inline-flex;
     align-items: center;
-    min-height: 2.75rem;
-    padding-inline: 1.05rem;
+    min-height: 2.5rem;
+    padding-inline: 0.95rem;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--obsidian) 62%, transparent);
-    box-shadow: inset 0 0 0 1px var(--line);
-    backdrop-filter: blur(14px) saturate(1.3);
-    font-size: 0.875rem;
-    font-weight: 520;
-    color: var(--text);
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--bone);
     text-decoration: none;
     white-space: nowrap;
     transition:
@@ -124,24 +136,25 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
   }
 
   nav a:hover {
-    background: var(--text);
-    color: var(--obsidian);
+    background: rgb(243 238 227 / 0.14);
+    color: var(--bone);
   }
 
   nav a[aria-current='page'] {
-    background: var(--text);
-    color: var(--obsidian);
+    background: var(--orange);
+    color: var(--ink);
   }
 
   .cv {
-    background: var(--accent);
-    box-shadow: none;
-    color: var(--on-accent);
+    min-height: 2.75rem;
+    padding-inline: 1.1rem;
+    background: var(--bone);
+    color: var(--ink);
   }
 
   .cv:hover {
-    background: var(--text);
-    color: var(--obsidian);
+    background: var(--orange);
+    color: var(--ink);
   }
 
   .narrow {
@@ -149,10 +162,14 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
   }
 
   @media (max-width: 46rem) {
-    .name,
     .cv,
-    .wide {
+    .wide,
+    .mark .name {
       display: none;
+    }
+
+    .mark::after {
+      content: 'TM';
     }
 
     .narrow {
@@ -160,12 +177,8 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
     }
 
     nav a {
-      padding-inline: 0.8rem;
-      font-size: 0.8125rem;
-    }
-
-    ul {
-      gap: 0.2rem;
+      padding-inline: 0.7rem;
+      font-size: 0.875rem;
     }
   }
 </style>

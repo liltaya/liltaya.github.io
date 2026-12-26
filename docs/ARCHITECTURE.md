@@ -10,7 +10,7 @@
 | Types | TypeScript strict, `noUncheckedIndexedAccess` | Recorded data is indexed by time; unchecked indexing would hide gaps. | `src/scene/models.js` stays JavaScript with a declaration file, to keep the model code unchanged. |
 | Data | Recorded JSON in `src/data/`, imported at build time | No backend. The numbers on screen are the projects' own output. | Datasets must be re-recorded by hand when a project changes. |
 | Maths | KaTeX at build time | Formulas arrive as HTML and MathML. No script. | KaTeX's stylesheet and fonts load on case-study pages. |
-| Fonts | Instrument Serif for display, Instrument Sans for text, JetBrains Mono for data | Instrument Sans is also FORGE's interface typeface, and the serif is its companion. | Three font files; the serif and the sans are preloaded. |
+| Fonts | Big Shoulders for display, Instrument Sans for text, JetBrains Mono for data | Big Shoulders and the cobalt, ink, bone and orange palette are the first site's identity; Instrument Sans is also FORGE's interface typeface. | Three font files; the display face and the sans are preloaded. |
 | Hosting | GitHub Pages, as before | Nothing here needs a server. | None. |
 
 Not used, and why: GSAP or Motion (the only animation is CSS transitions, the 3D loop and one playhead), Zustand (no state is shared between components), Web Workers (nothing on the site computes for longer than a frame; the pump bench solves one bisection per input event), WebGPU (the scenes are a few hundred draw calls of flat-shaded primitives).
@@ -29,7 +29,7 @@ Every fact about a project lives in `src/content/projects.ts`. Pages read from i
 
 ## The 3D stage
 
-There are two scenes. On the home page, `src/components/Experience.astro` pins one screen and turns the scroll position into two numbers, how far the camera has come down and which project is in front, and `src/scene/showcase.ts` draws all seven models on one ring from those numbers. The scene never reads the scroll itself. On case studies, `src/components/ModelStage.astro` puts a still image on the page and `src/scene/stage.ts` draws one model on a turntable. Both follow the rules below.
+There are two scenes. On the home page, `src/components/Experience.astro` keeps a small timeline: which slide is showing, a timed move between two camera positions, and a timer that advances to the next project unless the reader is hovering the text, using the keyboard inside the stage, dragging, or has pressed Pause. It reduces all of that to two numbers, how far the camera has come down and which project is in front, plus the spot on the page reserved for the model, and `src/scene/showcase.ts` draws all seven models on one ring from those, shifting the picture so the model in front lands exactly on that spot. The scene keeps no timeline of its own and never reads the scroll. It also hangs up to three screenshots beside the model in front, loaded the first time that project is shown. On other pages, `src/components/ModelStage.astro` puts a still image on the page and `src/scene/stage.ts` draws one model on a turntable. Both scenes take their resolution from `src/scene/quality.ts` and follow the rules below.
 
 | Concern | What the code does |
 |---|---|
@@ -45,7 +45,7 @@ There are two scenes. On the home page, `src/components/Experience.astro` pins o
 | Disposal | On `pagehide` every geometry, material and texture is disposed and the renderer released. |
 | Input | Drag to turn. With the canvas focused, arrow keys turn and tilt and Home resets. Touch drags turn horizontally and leave vertical scrolling alone. |
 | Motion control | A "Pause motion" button on every moving scene. |
-| No layout jump | The pinned layout of the home page is plain CSS under `prefers-reduced-motion: no-preference`, applied before any script runs. |
+| No layout jump | The one-screen layout of the home page is plain CSS under `prefers-reduced-motion: no-preference`, applied before any script runs. |
 
 Not implemented because nothing needs them: level-of-detail switching, texture or geometry compression (there are no downloaded assets), off-screen canvases.
 
@@ -70,7 +70,8 @@ Not implemented because nothing needs them: level-of-detail switching, texture o
 - State is never shown by colour alone: machines carry "CHANGED", "WARNING" or "ALARM" in text, and failed stages are named in each run's accessible label.
 - Motion: nothing moves under `prefers-reduced-motion` unless the visitor presses Play.
 - axe runs on all twelve pages at WCAG 2.2 AA in `tests/e2e/a11y.spec.ts`.
-- With reduced motion the home page is not pinned: every project is an ordinary section with a still image.
+- With reduced motion the home page is not a stage and nothing plays: every project is an ordinary section with a still image.
+- The stage moves by itself for longer than five seconds, so it has a Pause button that stops the timer and every moving model, and the timer also waits while the keyboard focus is inside the stage.
 
 ## Search and sharing
 

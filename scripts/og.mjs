@@ -20,18 +20,18 @@ const cards = [
 ];
 
 const html = (card) => `<!doctype html><meta charset="utf-8"><style>
-@font-face{font-family:Serif;src:url("${file('node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2')}")}
+@font-face{font-family:Serif;src:url("${file('src/assets/fonts/big-shoulders.woff2')}");font-weight:100 900}
 @font-face{font-family:Sans;src:url("${file('node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wdth-normal.woff2')}");font-weight:400 700;font-stretch:75% 100%}
 @font-face{font-family:Mono;src:url("${file('node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2')}");font-weight:100 800}
 *{box-sizing:border-box;margin:0}
-body{width:1200px;height:630px;color:#f6f3ec;font-family:Sans;display:grid;grid-template-columns:560px 1fr;overflow:hidden;
-background:radial-gradient(50% 60% at 78% 60%,rgb(255 106 61/.28),transparent),linear-gradient(180deg,#070b26 0%,#2f47d8 78%,#6f86ee 100%)}
+body{width:1200px;height:630px;color:#f3eee3;font-family:Sans;display:grid;grid-template-columns:560px 1fr;overflow:hidden;
+background:#1e33b8}
 .copy{padding:64px 0 56px 64px;display:flex;flex-direction:column}
-.label{font-size:16px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#f6f3ec;opacity:.9}
-h1{margin-top:26px;font-family:Serif;font-size:${card.title.length > 16 ? 78 : 112}px;font-weight:400;line-height:.94;letter-spacing:-.02em}
-p{margin-top:24px;font-size:26px;line-height:1.3;color:#d5dcff;max-width:17em}
-.foot{margin-top:auto;font-size:18px;font-weight:600;color:#f6f3ec;display:flex;gap:12px;align-items:center}
-.tm{display:inline-flex;gap:4px}.tm i{width:20px;height:20px;background:#f6f3ec;border-radius:5px}.tm i+i{border-radius:50%}
+.label{font-size:16px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#f3eee3;opacity:.9}
+h1{margin-top:26px;font-family:Serif;font-size:${card.title.length > 16 ? 92 : 136}px;font-weight:900;line-height:.86;text-transform:uppercase}
+p{margin-top:24px;font-size:26px;line-height:1.3;color:#d3daf6;max-width:17em}
+.foot{margin-top:auto;font-size:18px;font-weight:600;color:#f3eee3;display:flex;gap:12px;align-items:center}
+.tm{display:inline-flex;gap:4px}.tm i{width:20px;height:20px;background:#ff5b14;border-radius:50%}.tm i+i{display:none}
 .media{position:relative;margin:64px 0 0 40px}
 .media img{position:absolute;left:0;top:${card.wide ? '150px' : '0'};height:${card.contain ? '520px' : card.wide ? 'auto' : '566px'};width:${card.contain ? '640px' : card.wide ? '760px' : 'auto'};min-width:${card.contain || card.wide ? '0' : '760px'};object-fit:${card.contain ? 'contain' : 'cover'};object-position:left top;${card.contain ? '' : 'border-radius:18px 0 0 ' + (card.wide ? '18px' : '0') + ';box-shadow:0 30px 80px rgb(0 0 0/.35)'}}
 </style><div class="copy"><div class="label">${card.label}</div><h1>${card.title}</h1><p>${card.line}</p><div class="foot"><span class="tm"><i></i><i></i></span>liltaya.github.io</div></div><div class="media"><img src="${file(card.image)}"></div>`;

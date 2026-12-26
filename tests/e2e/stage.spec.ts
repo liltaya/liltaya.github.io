@@ -11,8 +11,8 @@ test('without WebGL the home page keeps its still images and all of its content'
   await stage.getByRole('button', { name: 'Load 3D' }).click({ timeout: 2000 }).catch(() => undefined);
   await expect(stage).toHaveAttribute('data-state', 'static');
   await expect(stage.locator('img.overview')).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Engineering beyond the screen.');
-  await expect(page.getByRole('link', { name: /View selected work/ })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Taisiia\s*Mamenko/);
+  await expect(page.getByRole('link', { name: 'See the work' })).toBeVisible();
 });
 
 test('the hero text is on screen before any 3D code has loaded', async ({ page }) => {
@@ -25,33 +25,55 @@ test('the hero text is on screen before any 3D code has loaded', async ({ page }
   expect(scripts.filter((url) => /\/(stage|showcase)\.[^/]+\.js$/.test(url))).toEqual([]);
 });
 
-test('scrolling moves through every project on one pinned screen, and the rail jumps to any of them', async ({ page, isMobile }) => {
-  // Moves between projects are smooth scrolls, which take a while on a busy machine.
-  const patient = expect.configure({ timeout: 12_000 });
+test('tabs, buttons and the arrow keys choose a project on one screen, with no scrolling', async ({ page, isMobile }) => {
   await page.goto('/?3d=off');
   const stage = page.locator(frame);
   const rail = stage.getByRole('navigation', { name: 'Projects' });
-  await expect(rail.getByRole('link')).toHaveCount(7);
+  await expect(rail.getByRole('link')).toHaveCount(8);
+  await expect(rail.locator('[aria-current]')).toHaveText('Hello');
 
-  await page.getByRole('link', { name: /View selected work/ }).click();
-  await patient(stage.getByRole('heading', { level: 2, name: 'FORGE' })).toBeVisible();
-  await patient(rail.locator('[aria-current]')).toHaveText('FORGE');
-  await expect(page.getByRole('heading', { level: 1 })).toBeHidden();
+  await page.getByRole('link', { name: 'See the work' }).click();
+  await expect(stage.getByRole('heading', { level: 2, name: 'FORGE' })).toBeVisible();
+  await expect(rail.locator('[aria-current]')).toHaveText('FORGE');
+  await expect(stage.locator('[data-big="0"]')).not.toHaveAttribute('data-on', '');
 
   await rail.getByRole('link', { name: /^BuildScope/ }).click();
-  await patient(stage.getByRole('heading', { level: 2, name: 'BuildScope' })).toBeVisible();
-  await patient(stage.getByRole('heading', { level: 2, name: 'FORGE' })).toBeHidden();
-  // The three facts beside the model are left out on narrow screens.
+  await expect(stage.getByRole('heading', { level: 2, name: 'BuildScope' })).toBeVisible();
+  await expect(stage.getByRole('heading', { level: 2, name: 'FORGE' })).toBeHidden();
+  // The three facts under the text are left out on narrow screens.
   if (!isMobile) await expect(stage.getByText('706')).toBeVisible();
 
   await rail.locator('[aria-current]').focus();
   await page.keyboard.press('ArrowRight');
-  await patient(stage.getByRole('heading', { level: 2, name: 'Construction Dashboard' })).toBeVisible();
-  await patient(stage.getByRole('link', { name: /Case study/ }).locator('visible=true')).toHaveAttribute('href', '/work/construction-dashboard/');
+  await expect(stage.getByRole('heading', { level: 2, name: 'Construction Dashboard' })).toBeVisible();
+  await expect(stage.locator('#show-construction-dashboard').getByRole('link', { name: 'Case study' })).toBeVisible();
+  await expect(stage.locator('#show-buildscope').getByRole('link', { name: 'Case study' })).toBeHidden();
 
-  // The stage stays pinned to the viewport the whole way.
+  await stage.getByRole('button', { name: 'Next' }).click();
+  await expect(rail.locator('[aria-current]')).toHaveText('Data Platform');
+  await stage.getByRole('button', { name: 'Previous' }).click();
+  await stage.getByRole('button', { name: 'Previous' }).click();
+  await expect(rail.locator('[aria-current]')).toHaveText('BuildScope');
+
+  // The stage is one screen: nothing above moved the page.
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
   const box = await stage.boundingBox();
   expect(Math.round(box?.y ?? -1)).toBe(0);
+});
+
+test('the stage moves on to the next project by itself, and Pause stops it', async ({ page }) => {
+  test.slow();
+  await page.goto('/?3d=off');
+  const stage = page.locator(frame);
+  const current = stage.getByRole('navigation', { name: 'Projects' }).locator('[aria-current]');
+  await expect(current).toHaveText('Hello');
+  await page.mouse.move(600, 260);
+  await expect(current).toHaveText('FORGE', { timeout: 15_000 });
+  await stage.getByRole('button', { name: 'Pause' }).click();
+  await expect(stage.getByRole('button', { name: 'Play' })).toHaveAttribute('aria-pressed', 'true');
+  await page.mouse.move(600, 260);
+  await page.waitForTimeout(9000);
+  await expect(current).toHaveText('FORGE');
 });
 
 test('with reduced motion the projects are ordinary sections, one after another', async ({ page }) => {
@@ -87,8 +109,8 @@ test.describe('desktop', () => {
     await page.goto('/');
     const stage = page.locator(frame);
     await expect(stage).toHaveAttribute('data-state', 'live', { timeout: 30_000 });
-    await stage.getByRole('button', { name: 'Pause motion' }).click();
-    await expect(stage.getByRole('button', { name: 'Resume motion' })).toHaveAttribute('aria-pressed', 'true');
+    await stage.getByRole('button', { name: 'Pause' }).click();
+    await expect(stage.getByRole('button', { name: 'Play' })).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('a case study model turns with the arrow keys', async ({ page, isMobile }) => {

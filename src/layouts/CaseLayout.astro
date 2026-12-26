@@ -25,14 +25,15 @@ const jsonLd = {
 
 <Base title={project.name} description={project.summary.slice(0, 155).replace(/\s+\S*$/, '') + '…'} image={`/og/${project.slug}.png`} type="article" jsonLd={jsonLd}>
   <article>
-    <div class="case-hero" style={`--deep:${project.tone[0]};--mid:${project.tone[1]};--glow:${project.tone[2]}`}>
+    <div class="case-hero dark" data-pointer>
+    <p class="case-big" aria-hidden="true">{project.name}</p>
     <header class="wrap case-head">
       <div class="case-copy">
-        <a class="back label" href="/work/"><span aria-hidden="true">←</span> All work</a>
-        <span class="label"><b>{project.kind}</b> · {project.period} · {project.team}</span>
-        <h1>{project.name}</h1>
-        <p class="lede">{project.summary}</p>
-        <div class="row">
+        <a class="back" href="/work/"><span aria-hidden="true">←</span> All work</a>
+        <p class="kind enter">{project.kind} · {project.period} · {project.team}</p>
+        <h1><span class="rise"><i>{project.name}</i></span></h1>
+        <p class="lede enter">{project.summary}</p>
+        <div class="row enter">
           {project.demo && <a class="btn primary" href={project.demo.href}>{project.demo.label} <span class="arrow" aria-hidden="true">→</span></a>}
           {project.repo && <a class={project.demo ? 'btn' : 'btn primary'} href={project.repo} rel="noopener">View the code on GitHub</a>}
         </div>
@@ -58,7 +59,7 @@ const jsonLd = {
       sections.length > 3 && (
         <nav class="toc no-print" aria-label="Sections of this case study">
           <div class="wrap">
-            <ol>
+            <ol class="pills" data-spy>
               {sections.map((section, position) => (
                 <li>
                   <a href={`#${section.id}`}>
@@ -76,11 +77,12 @@ const jsonLd = {
       <slot />
     </div>
 
-    <nav class="wrap next" aria-label="Next project">
-      <a href={`/work/${next.slug}/`}>
-        <span class="label">Next project</span>
-        <span class="next-name">{next.name} <span aria-hidden="true">→</span></span>
-        <span class="muted">{next.line}</span>
+    <nav class="next cobalt" aria-label="Next project">
+      <a class="wrap" href={`/work/${next.slug}/`} data-pointer>
+        <span class="next-label">Next project</span>
+        <span class="next-name">{next.name} <span class="next-go" aria-hidden="true">→</span></span>
+        <span class="next-line">{next.line}</span>
+        <img src={`/posters/${next.model}-800.webp`} width="1600" height="1000" alt="" loading="lazy" decoding="async" />
       </a>
     </nav>
   </article>
@@ -88,33 +90,47 @@ const jsonLd = {
 
 <style>
   .case-hero {
-    color: #f6f3ec;
-    --text: #f6f3ec;
-    --muted: #c6cdec;
-    --cyan: #f6f3ec;
-    --line: rgb(246 243 236 / 0.2);
-    --line-strong: rgb(246 243 236 / 0.4);
-    background:
-      radial-gradient(40% 46% at 74% 46%, color-mix(in srgb, var(--glow) 26%, transparent), transparent 100%),
-      linear-gradient(180deg, var(--deep) 0%, var(--mid) 78%, color-mix(in srgb, var(--mid), #e9eeff 10%) 100%);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--obsidian);
+  }
+
+  /* The project's name, outlined and oversized, behind everything in the band. */
+  .case-big {
+    position: absolute;
+    left: 46%;
+    top: calc(var(--nav-h) - 0.06em);
+    z-index: -1;
+    font-family: var(--display);
+    font-size: min(30vw, 46vh);
+    font-weight: 900;
+    line-height: 0.85;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 2px rgb(197 206 238 / 0.22);
+    translate: calc(var(--px, 0) * 18px) 0;
+    transition: translate 0.6s var(--ease);
   }
 
   .case-head {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: clamp(1rem, 2vw, 2rem);
-    padding-top: calc(var(--nav-h) + var(--s-6));
+    padding-top: calc(var(--nav-h) + var(--s-5));
   }
 
   .case-head h1 {
-    font-size: var(--t-display);
-    line-height: 0.92;
+    font-size: clamp(3.6rem, 1.4rem + 8vw, 9rem);
+    line-height: 0.84;
+    overflow-wrap: anywhere;
   }
 
   .case-copy {
     grid-column: 1 / span 6;
     display: grid;
-    gap: var(--s-5);
+    gap: var(--s-4);
     align-content: center;
     justify-items: start;
     padding-bottom: var(--s-7);
@@ -125,15 +141,21 @@ const jsonLd = {
     align-items: center;
     gap: 0.5em;
     min-height: 2.75rem;
+    font-weight: 600;
+    color: var(--muted);
     text-decoration: none;
   }
 
   .back:hover {
-    color: var(--cyan);
+    color: var(--text);
+  }
+
+  .kind {
+    font-weight: 600;
+    color: var(--muted);
   }
 
   .case-copy .lede {
-    color: var(--muted);
     max-width: 48ch;
     font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
   }
@@ -144,26 +166,8 @@ const jsonLd = {
     align-self: center;
     display: grid;
     gap: var(--s-2);
-  }
-
-  /* The glass lens behind the model, as on the home page. */
-  .case-stage::before {
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: 44%;
-    width: min(86%, 30rem);
-    aspect-ratio: 1;
-    border-radius: 50%;
-    translate: -50% -50%;
-    background: radial-gradient(circle at 32% 20%, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.02) 52%, rgb(255 255 255 / 0.1) 100%);
-    box-shadow:
-      inset 0 0 0 1px rgb(255 255 255 / 0.34),
-      0 3rem 8rem rgb(0 0 0 / 0.2);
-  }
-
-  .case-stage > :global(*) {
-    position: relative;
+    translate: calc(var(--px, 0) * -8px) calc(var(--py, 0) * -6px);
+    transition: translate 0.6s var(--ease);
   }
 
   .stage-note {
@@ -177,7 +181,7 @@ const jsonLd = {
     display: grid;
     grid-template-columns: 1.6fr repeat(3, 1fr) 1.6fr;
     column-gap: clamp(1rem, 2vw, 2rem);
-    margin-top: var(--s-6);
+    margin-top: var(--s-5);
     border-top: 1px solid var(--line-strong);
   }
 
@@ -192,45 +196,25 @@ const jsonLd = {
   }
 
   .case-facts .big {
-    font-family: var(--serif);
-    font-size: 2.25rem;
-    line-height: 1;
-    letter-spacing: -0.01em;
+    font-family: var(--display);
+    font-size: 2.75rem;
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: 0;
     color: var(--text);
   }
 
+  /* The contents follow the reader down the page and mark the section being read. */
   .toc {
-    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: calc(var(--nav-h) + 0.35rem);
+    z-index: 20;
+    margin-block: var(--s-5) 0;
+    pointer-events: none;
   }
 
   .toc ol {
-    display: flex;
-    gap: var(--s-5);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .toc a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5em;
-    min-height: 2.75rem;
-    font-size: var(--t-small);
-    color: var(--muted);
-    text-decoration: none;
-    white-space: nowrap;
-  }
-
-  .toc a:hover {
-    color: var(--text);
-  }
-
-  .toc .num {
-    font-size: var(--t-micro);
-    color: var(--cyan);
+    pointer-events: auto;
   }
 
   .case-body > :global(section:first-child) {
@@ -238,21 +222,64 @@ const jsonLd = {
   }
 
   .next {
-    padding-block: var(--s-8) var(--s-9);
-    border-top: 1px solid var(--line);
+    background: var(--obsidian);
+    overflow: hidden;
   }
 
   .next a {
+    position: relative;
+    isolation: isolate;
     display: grid;
     gap: var(--s-2);
+    justify-items: start;
+    padding-block: var(--s-8);
+    color: var(--text);
     text-decoration: none;
   }
 
+  .next-label {
+    font-weight: 600;
+    color: var(--muted);
+  }
+
   .next-name {
-    font-family: var(--serif);
+    font-family: var(--display);
     font-size: var(--t-h1);
-    letter-spacing: -0.02em;
-    line-height: 1;
+    font-weight: 900;
+    line-height: 0.88;
+    text-transform: uppercase;
+  }
+
+  .next-go {
+    display: inline-block;
+    transition: translate 0.3s var(--ease);
+  }
+
+  .next a:hover .next-go {
+    translate: 0.2em 0;
+    color: var(--orange);
+  }
+
+  .next-line {
+    max-width: 44ch;
+    color: var(--muted);
+  }
+
+  .next img {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    z-index: -1;
+    width: min(34rem, 46%);
+    height: auto;
+    translate: calc(var(--px, 0) * -14px) calc(-50% + var(--py, 0) * -8px);
+    transition:
+      translate 0.5s var(--ease),
+      scale 0.5s var(--ease);
+  }
+
+  .next a:hover img {
+    scale: 1.06;
   }
 
   @media (max-width: 62rem) {
@@ -269,6 +296,17 @@ const jsonLd = {
 
     .case-copy {
       padding-bottom: var(--s-5);
+    }
+
+    .next img {
+      opacity: 0.35;
+      width: 70%;
+    }
+  }
+
+  @media (max-width: 46rem) {
+    .toc {
+      position: static;
     }
   }
 </style>

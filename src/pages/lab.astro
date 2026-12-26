@@ -1,5 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ModelStage from '../components/ModelStage.astro';
 import DemoBadge from '../components/DemoBadge.astro';
 import ForgeBench from '../components/ForgeBench.astro';
 import BuildBench from '../components/BuildBench.astro';
@@ -14,31 +16,40 @@ const kinds = Object.keys(demoKinds) as DemoKind[];
   description="Interactive demonstrations from Taisiia Mamenko’s projects: a recorded fault spreading through a simulated forging cell, a CI run history, and a pump’s operating point. Each one says whether it is live, simplified, recorded or illustrative."
   image="/og/lab.png"
 >
-  <header class="wrap lab-head">
-    <span class="label"><b>The Engineering Lab</b></span>
-    <h1>Three benches. Nothing staged.</h1>
-    <p class="lede muted">
-      Each bench lets you work with something one of the projects computes. Before you touch it, it tells you which of four things it is.
-    </p>
+  <PageHero label="The Engineering Lab" lines={['Three benches.', 'Nothing staged.']}>
+    <p slot="lede">Each bench lets you work with something one of the projects computes. Before you touch it, it tells you which of four things it is.</p>
+    <ModelStage
+      slot="art"
+      poster="lab"
+      eager
+      alt="Model of a lab bench with an oscilloscope. Its trace is a steady wave that flattens and steps when the dial turns."
+      options={{ motion: 'orbit', turntable: true, fog: '#1e33b8', models: [{ key: 'lab' }], distance: 14.5, pitch: 0.3, yaw: -0.55, target: [0, 1.3, 0] }}
+    />
+  </PageHero>
+
+  <div class="wrap">
     <ul class="kinds">
-      {kinds.map((kind) => <li><DemoBadge kind={kind} note /></li>)}
+      {kinds.map((kind) => <li class="card"><DemoBadge kind={kind} note /></li>)}
     </ul>
-    <nav class="jump" aria-label="Benches">
-      <a href="#bench-forge">01 Fault propagation</a>
-      <a href="#bench-buildscope">02 Run history</a>
-      <a href="#bench-pump">03 Operating point</a>
-      <a href="#bench-live">04 Live engine</a>
-    </nav>
-  </header>
+  </div>
+
+  <nav class="jump no-print" aria-label="Benches">
+    <div class="pills" data-spy>
+      <a href="#bench-forge"><span class="num">01</span> Fault propagation</a>
+      <a href="#bench-buildscope"><span class="num">02</span> Run history</a>
+      <a href="#bench-pump"><span class="num">03</span> Operating point</a>
+      <a href="#bench-live"><span class="num">04</span> Live engine</a>
+    </div>
+  </nav>
 
   <div class="wrap benches">
     <div id="bench-forge"><ForgeBench /></div>
     <div id="bench-buildscope"><BuildBench /></div>
     <div id="bench-pump"><PumpBench /></div>
 
-    <section class="live" id="bench-live" aria-labelledby="live-title">
+    <section class="live cobalt" id="bench-live" aria-labelledby="live-title">
       <div>
-        <span class="label"><b>Bench 04</b> · FORGE</span>
+        <span class="label">Bench 04 · FORGE</span>
         <h2 id="live-title">The whole cell, computed while you watch.</h2>
         <p class="muted">
           The same C++ engine that produced bench 01, compiled to WebAssembly and running in a Web Worker. Start the cell, inject any of nine faults and inspect each machine. It opens as its own application and downloads about 2 MB, so it is not loaded on this page.
@@ -53,41 +64,31 @@ const kinds = Object.keys(demoKinds) as DemoKind[];
 </Base>
 
 <style>
-  .lab-head {
-    display: grid;
-    gap: var(--s-5);
-    padding-block: calc(var(--nav-h) + var(--s-7)) var(--s-7);
-  }
-
-  .lab-head h1 {
-    max-width: 14ch;
-  }
-
   .kinds {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-    gap: var(--s-3) var(--s-6);
-    padding-block: var(--s-4);
-    border-block: 1px solid var(--line);
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: clamp(0.75rem, 1.4vw, 1.25rem);
+    margin: clamp(1.5rem, 3vw, 2.5rem) 0 0;
   }
 
+  .kinds li {
+    padding: var(--s-5);
+  }
+
+  /* The bench list follows the reader down the page. */
   .jump {
+    position: sticky;
+    top: calc(var(--nav-h) + 0.35rem);
+    z-index: 20;
     display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--s-5);
+    justify-content: center;
+    margin-block: var(--s-6);
+    padding-inline: var(--gutter);
+    pointer-events: none;
   }
 
-  .jump a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    font-family: var(--mono);
-    font-size: var(--t-small);
-    color: var(--muted);
-  }
-
-  .jump a:hover {
-    color: var(--cyan);
+  .jump .pills {
+    pointer-events: auto;
   }
 
   .benches {
@@ -96,8 +97,8 @@ const kinds = Object.keys(demoKinds) as DemoKind[];
     padding-bottom: var(--s-10);
   }
 
-  .benches > div {
-    scroll-margin-top: calc(var(--nav-h) + 1rem);
+  .benches > :is(div, section) {
+    scroll-margin-top: calc(var(--nav-h) + 4.25rem);
   }
 
   .live {
@@ -107,9 +108,11 @@ const kinds = Object.keys(demoKinds) as DemoKind[];
     align-items: end;
     padding: clamp(1.25rem, 2.6vw, 2.5rem);
     border-radius: var(--r);
-    background: linear-gradient(120deg, #1e33b8, #3d5bff);
-    color: #f6f3ec;
-    --muted: #d5dcff;
+    background: var(--obsidian);
+  }
+
+  .live .label {
+    color: var(--muted);
   }
 
   .live h2 {

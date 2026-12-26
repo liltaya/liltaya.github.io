@@ -1,0 +1,133 @@
+---
+// The band at the top of every page except the home page, in the same language as the
+// home stage: one flat colour, oversized condensed type that rises in when the page
+// opens and drifts with the pointer, and, where a page has one, a live 3D model.
+interface Props {
+  label: string;
+  /** The title, one entry per line. */
+  lines: string[];
+  theme?: 'cobalt' | 'dark' | 'orange';
+  tall?: boolean;
+}
+
+const { label, lines, theme = 'cobalt', tall = false } = Astro.props;
+const art = Astro.slots.has('art');
+---
+
+<header class:list={['ph', theme, { tall, art }]} data-pointer>
+  <div class="wrap ph-in">
+    <div class="ph-copy">
+      <p class="ph-label enter">{label}</p>
+      <h1>
+        {
+          lines.map((line) => (
+            <span class="rise">
+              <i>{line}</i>
+            </span>
+          ))
+        }
+      </h1>
+      {Astro.slots.has('lede') && <div class="ph-lede enter"><slot name="lede" /></div>}
+      <div class="ph-more enter"><slot /></div>
+    </div>
+    {art && <div class="ph-art"><slot name="art" /></div>}
+  </div>
+</header>
+
+<style>
+  .ph {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--obsidian);
+  }
+
+  .ph-in {
+    position: relative;
+    display: grid;
+    gap: var(--s-6);
+    padding-block: calc(var(--nav-h) + clamp(1.25rem, 4vw, 3rem)) clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .art .ph-in {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    align-items: end;
+  }
+
+  .tall .ph-in {
+    min-height: min(100svh, 50rem);
+    align-content: end;
+  }
+
+  .ph-copy {
+    display: grid;
+    gap: var(--s-4);
+    justify-items: start;
+    min-width: 0;
+  }
+
+  .ph-label {
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  h1 {
+    font-size: var(--t-display);
+    line-height: 0.8;
+    letter-spacing: -0.012em;
+    translate: calc(var(--px, 0) * -8px) calc(var(--py, 0) * -5px);
+    transition: translate 0.6s var(--ease);
+  }
+
+  .art h1 {
+    font-size: clamp(3.6rem, 1rem + 8.4vw, 9.5rem);
+  }
+
+  .ph-lede {
+    max-width: 44ch;
+    font-size: var(--t-lede);
+    line-height: 1.42;
+  }
+
+  .ph-more:empty {
+    display: none;
+  }
+
+  .ph-art {
+    position: relative;
+    min-width: 0;
+    translate: calc(var(--px, 0) * 10px) calc(var(--py, 0) * 6px);
+    transition: translate 0.6s var(--ease);
+  }
+
+  @media (max-width: 54rem) {
+    .art .ph-in {
+      grid-template-columns: 1fr;
+    }
+
+    .ph-art {
+      order: -1;
+      max-width: 26rem;
+      margin-inline: auto;
+      width: 100%;
+    }
+  }
+
+  @media print {
+    .ph {
+      background: none;
+    }
+
+    .ph-in {
+      padding-block: 0;
+    }
+
+    .ph-art {
+      display: none;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+    }
+  }
+</style>

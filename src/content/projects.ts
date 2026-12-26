@@ -6,6 +6,11 @@ import type { ImageMetadata } from 'astro';
 
 const images = import.meta.glob<{ default: ImageMetadata }>('../assets/img/*.{webp,jpg,png}', { eager: true });
 
+/** File names of every project image, for picking a project's screenshots by prefix. */
+export const imageNames: string[] = Object.keys(images)
+  .map((path) => path.split('/').pop() ?? '')
+  .sort();
+
 export function image(name: string): ImageMetadata {
   const hit = Object.entries(images).find(([path]) => path.endsWith(`/${name}`));
   if (!hit) throw new Error(`Missing image: ${name}`);
@@ -42,8 +47,6 @@ export interface Project {
   metrics: { value: string; label: string }[];
   /** Three short facts for the home page showcase. */
   glance: { label: string; value: string }[];
-  /** Background of the project's showcase screen: deep tone, mid tone, glow. */
-  tone: [string, string, string];
   evidence?: { when: string; what: string };
   facts?: { term: string; detail: string }[];
   contribution: string[];
@@ -75,7 +78,6 @@ export const projects: Project[] = [
     flagship: true,
     cover: 'forge-overview.webp',
     glance: [{ label: 'Coupled states', value: '25' }, { label: 'Energy balance residual', value: '4e-9' }, { label: 'Tests', value: '272' }],
-    tone: ['#0a0f33', '#2b3aa8', '#ff7a45'],
     metrics: [
       { value: '25', label: 'coupled states, RK4 at 2 ms' },
       { value: '4e-9', label: 'energy balance residual over one simulated hour' },
@@ -116,7 +118,6 @@ export const projects: Project[] = [
     flagship: false,
     cover: 'aero-wake.webp',
     glance: [{ label: 'Observed order of convergence', value: '2.00' }, { label: 'Strouhal number, Re 100', value: '-0.4 %' }, { label: 'Validation cases', value: '6' }],
-    tone: ['#061a2a', '#1b6a8f', '#8fe3ff'],
     metrics: [
       { value: '2.00', label: 'observed order on the Taylor-Green vortex' },
       { value: '-0.4 %', label: 'Strouhal number against Schäfer and Turek, Re 100' },
@@ -169,7 +170,6 @@ export const projects: Project[] = [
     flagship: true,
     cover: 'buildscope-dashboard.webp',
     glance: [{ label: 'pytest cases passing', value: '706' }, { label: 'Merged pull requests', value: '25' }, { label: 'Holdout ROC AUC', value: '0.84' }],
-    tone: ['#06182e', '#155e8f', '#7fd4ff'],
     metrics: [
       { value: '706', label: 'pytest cases passing, 15 skipped' },
       { value: '25', label: 'merged pull requests' },
@@ -208,7 +208,6 @@ export const projects: Project[] = [
     flagship: false,
     cover: 'construction-overview.webp',
     glance: [{ label: 'GoogleTest cases', value: '25 / 25' }, { label: 'Lines of C++20', value: '4,600' }, { label: 'Views', value: '4' }],
-    tone: ['#161018', '#7a4a2a', '#ffc46b'],
     metrics: [
       { value: '25 / 25', label: 'GoogleTest cases passed' },
       { value: '4,600', label: 'lines of C++20, tests included' },
@@ -254,7 +253,6 @@ export const projects: Project[] = [
     flagship: false,
     cover: 'platform-traffic.webp',
     glance: [{ label: 'Log lines per second', value: '61,673' }, { label: 'pytest cases', value: '38' }, { label: 'Coverage', value: '93 %' }],
-    tone: ['#0d0b33', '#4a36b0', '#b9a6ff'],
     metrics: [
       { value: '61,673', label: 'log lines analysed per second' },
       { value: '38', label: 'pytest cases at 93% coverage' },
@@ -295,7 +293,6 @@ export const projects: Project[] = [
     flagship: false,
     cover: 'stair-robot-poster.jpg',
     glance: [{ label: 'Course', value: 'ENSC 100' }, { label: 'Controller', value: 'Raspberry Pi' }, { label: 'Built', value: 'Dec 2025' }],
-    tone: ['#071c1a', '#1f6f5f', '#9ff0d0'],
     metrics: [],
     contribution: ['Team project. My part: assembly and the Raspberry Pi code.'],
     limitations: ['The code is not in a public repository.'],
@@ -319,7 +316,6 @@ export const projects: Project[] = [
     flagship: false,
     cover: 'virus-turn.webp',
     glance: [{ label: 'Team', value: '4 people' }, { label: 'Deck', value: '52 cards' }, { label: 'Parts to defend', value: '4' }],
-    tone: ['#1a0a24', '#7a2a68', '#ff9ac6'],
     metrics: [],
     facts: [
       { term: 'Rules', detail: 'Each turn starts with a draw. Take down all four of the other player’s parts to win; once the deck and both hands are used up, the computer with the most health left wins.' },

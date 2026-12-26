@@ -480,6 +480,72 @@ function aero() {
   return { group: g, update };
 }
 
-export const builders = { forge, aero, buildscope, construction, platform, robot, virus };
+// The Engineering Lab: a bench with an oscilloscope. The trace is a healthy wave that
+// flattens and steps when the dial is turned, the way the recorded fault looks on the lab page.
+function lab() {
+  const g = new THREE.Group();
+  g.add(box(5.2, 0.18, 3, C.bone, 0, 0.09, 0));
+  g.add(box(3.4, 2.3, 1.3, C.navy, -0.55, 1.33, -0.5));
+  g.add(box(2.5, 1.7, 0.06, C.black, -0.85, 1.45, 0.17, false));
+  for (let i = 1; i < 6; i++) g.add(box(0.012, 1.6, 0.02, C.dim, -2.1 + i * 0.417, 1.45, 0.2, false));
+  for (let i = 1; i < 4; i++) g.add(box(2.4, 0.012, 0.02, C.dim, -0.85, 0.65 + i * 0.4, 0.2, false));
+  const knobs = [0.62, 1.38, 2.05].map((y, i) => {
+    const k = cyl(0.14, 0.14, i === 1 ? C.orange : C.steel, 0.82, y, 0.2, 12); k.rotation.x = Math.PI / 2; g.add(k); return k;
+  });
+  g.add(box(0.5, 0.5, 0.5, C.steel, 1.9, 0.43, 0.6));
+  const probe = cyl(0.05, 0.9, C.orange, 1.9, 1.05, 0.6, 10, false); g.add(probe);
+  const wire = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.025, 6, 24, Math.PI), mat(C.wire));
+  wire.position.set(1.36, 1.5, 0.4); g.add(wire);
+  const N = 60;
+  const dots = new THREE.InstancedMesh(new THREE.BoxGeometry(0.05, 0.05, 0.03), new THREE.MeshBasicMaterial({ color: C.orange }), N);
+  const base = new THREE.InstancedMesh(new THREE.BoxGeometry(0.03, 0.03, 0.02), new THREE.MeshBasicMaterial({ color: C.steel }), N);
+  g.add(dots, base);
+  const d = new THREE.Object3D();
+  function update(t) {
+    const cycle = (t / 8) % 1, fault = ease(clamp01((cycle - 0.4) / 0.25)) * (1 - ease(clamp01((cycle - 0.9) / 0.1)));
+    for (let i = 0; i < N; i++) {
+      const u = i / (N - 1), x = -2.0 + u * 2.3, wave = Math.sin(u * 14 - t * 4) * 0.42;
+      d.position.set(x, 1.45 + wave * 0.5, 0.21); d.updateMatrix(); base.setMatrixAt(i, d.matrix);
+      d.position.set(x, 1.45 + wave * (1 - fault * clamp01((u - 0.3) * 3)) + fault * clamp01((u - 0.3) * 3) * 0.55, 0.23);
+      d.updateMatrix(); dots.setMatrixAt(i, d.matrix);
+    }
+    dots.instanceMatrix.needsUpdate = true; base.instanceMatrix.needsUpdate = true;
+    knobs[1].rotation.y = fault * 2.2; knobs[0].rotation.y = t * 0.3;
+    probe.position.y = 1.05 + Math.sin(t * 1.6) * 0.06;
+  }
+  return { group: g, update };
+}
+
+// Engineering Notes: a stack of sheets, with a pencil writing the top one line by line.
+function notes() {
+  const g = new THREE.Group();
+  for (let i = 0; i < 7; i++) {
+    const sheet = box(3.3, 0.05, 4.3, i === 6 ? C.bone : i % 2 ? C.steel : C.bone, (i % 3 - 1) * 0.07, 0.03 + i * 0.055, 0);
+    sheet.rotation.y = (i % 2 ? 1 : -1) * 0.035 * (7 - i); g.add(sheet);
+  }
+  g.add(box(3.3, 0.22, 0.5, C.cobalt, 0, 0.5, -1.9));
+  const LINES = 9, lines = [];
+  for (let i = 0; i < LINES; i++) {
+    const w = i % 4 === 3 ? 1.5 : 2.6, line = box(w, 0.012, 0.07, i === 0 ? C.orange : C.ink, 0, 0.42, -1.25 + i * 0.36, false);
+    line.userData.w = w; lines.push(line); g.add(line);
+  }
+  const pencil = new THREE.Group();
+  const shaft = cyl(0.07, 1.7, C.orange, 0, 1.05, 0, 6); pencil.add(shaft);
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.24, 6), mat(C.wood)); tip.position.y = 0.12; tip.rotation.x = Math.PI; pencil.add(tip);
+  pencil.add(cyl(0.075, 0.14, C.steel, 0, 1.95, 0, 6));
+  pencil.rotation.set(0.5, 0, -0.35); g.add(pencil);
+  function update(t) {
+    const p = ((t / 9) % 1) * (LINES + 1.5), row = Math.min(Math.floor(p), LINES - 1), f = clamp01(p - row);
+    lines.forEach((line, i) => {
+      const k = p > LINES + 0.9 ? 1 - ease(clamp01((p - LINES - 0.9) / 0.6)) : i < row ? 1 : i === row ? ease(f) : 0;
+      line.scale.x = Math.max(k, 0.001); line.position.x = -1.3 + (line.userData.w * k) / 2;
+    });
+    const w = lines[row].userData.w;
+    pencil.position.set(-1.3 + w * ease(f) + 0.02, 0.4 + (p > LINES ? 0.5 : Math.abs(Math.sin(t * 9)) * 0.03), -1.25 + row * 0.36);
+  }
+  return { group: g, update };
+}
+
+export const builders = { forge, aero, buildscope, construction, platform, robot, virus, lab, notes };
 // Seconds after which each model's animation repeats exactly.
-export const LOOP = { aero: 1 / 0.22, forge: 6, buildscope: 5.6, construction: 11, platform: 8, robot: 2 / 0.42, virus: 9 };
+export const LOOP = { aero: 1 / 0.22, forge: 6, buildscope: 5.6, construction: 11, platform: 8, robot: 2 / 0.42, virus: 9, lab: 8, notes: 9 };

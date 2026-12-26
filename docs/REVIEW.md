@@ -2,30 +2,32 @@
 
 ## Direction
 
-Version 3 replaces the drafting-sheet look of version 2, which read as correct and cold. The reference was a biotech site with one cinematic, scroll-driven story: deep colour, a serif headline, glass lenses, pill navigation. This site borrows that structure and builds it from its own material.
+Version 4 answers two rounds of feedback on version 3: the inner pages did not look like the home page, and seeing the projects depended on scrolling. The owner asked for the first site's colours and type back, for movement in the manner of a studio site whose hero is a camera flying through floating screens of work, and for nothing to be revealed by scrolling.
 
 | Element | Rule |
 |---|---|
-| Structure | The home page opens on one pinned screen. Scrolling turns a carousel of the seven project models, one project per screen, and a rail of names at the bottom reaches any of them in one step. Nothing has to be opened to see the next project. |
-| Colour | Deep navy `#080D2B` to cobalt, bone `#F6F3EC` text, coral `#FF6A3D` for the one primary action. Each project has its own pair of tones, and the background moves between them with the scroll. Light sections use bone paper and navy ink. |
-| Type | Instrument Serif for headlines and project names, Instrument Sans for text, JetBrains Mono only for data inside the benches. |
-| Shape | Pills for navigation and buttons, large radii on panels, and a glass lens behind every model. |
-| Motion | The carousel, the camera's descent from an overview to eye level, cross-fading text, and a slight response to the pointer. Scrolling is the browser's own; nothing is hijacked or snapped. |
-| Honesty | Unchanged: every interactive piece carries one of four labels, and the models are labelled illustrative. |
-| Fallbacks | With reduced motion, or without JavaScript, the same screens are ordinary sections one after another, each with a still image. Phones get still images and load the 3D on request. |
+| Structure | The home page is one screen that plays by itself. A camera flies in over a ring of the seven project models and then visits one project at a time on a timer. Tabs, Previous and Next, the arrow keys and the models themselves choose a project. The rest of the page is ordinary and is simply there when scrolled to. |
+| Colour | The first site's palette: cobalt `#1E33B8`, ink `#0C1230`, bone `#F3EEE3`, orange `#FF5B14`. Flat colour, no gradients. The stage alternates ink and cobalt; pages are bone; the contact band is orange. |
+| Type | Big Shoulders, heavy and uppercase, for names and titles; Instrument Sans for text; JetBrains Mono only for data. Each name is also drawn oversized and outlined behind its model. |
+| Shape | Pills for navigation, tabs and buttons; small radii on cards; every model on the first site's dial-like turntable. |
+| Motion | The opening flight, the timed turn from project to project, screenshots swinging in beside the model, lines of text arriving in turn, titles rising in when a page opens, tiles leaning toward the pointer, animated page changes. None of it is driven by scrolling. |
+| Honesty | Unchanged: every interactive piece carries one of four labels, and the models are labelled illustrative. The floating panels are screenshots of the real software, the same files the case studies show. |
+| Fallbacks | With reduced motion, or without JavaScript, the stage is an ordinary column: the introduction, then one section per project with a still image, and nothing plays. Phones get still images and load the 3D on request. |
 
-## What changed after the first review of version 3
+## What changed after the review of version 3
 
 | Finding | Outcome |
 |---|---|
-| The page jumped when the script turned the stacked layout into the pinned one (layout shift 0.68 on mobile) | The pinned layout is applied by CSS from the first paint; shift is now 0 |
-| In the overview the models were lost in fog and sat behind the headline | Fog distances follow the camera; the ring sits in the lower half of the screen |
-| Neighbouring models showed at the edges of a settled project screen and ran under its text | The carousel is wider, and a model shrinks away as it leaves the front |
-| Long project names ran over the model | Names longer than eleven characters are set smaller on two lines |
-| White text sat on the pale end of the gradient | The gradient stays dark once a project is on screen |
-| Desktop blocking time near one second under software rendering | Models are built one per task, resolution starts low and climbs only when frames are fast; now 220 to 500 ms in that environment |
-| Still open | On the home page, text of projects that are not in front is hidden from assistive technology until they are reached; the rail names every project and links to it |
-| Still open | The carousel has not been seen on a real GPU or a real phone |
+| Work, Lab, Notes and Recruiter did not share the home page's look | Every page opens on the same band and uses the same cards, pills, buttons and footer |
+| Text and the three facts ran over the model at window widths of 1000 to 1200 px | The page reserves a spot for the model and the scene draws it there; checked at 1024, 1190 and 1440 px and on a phone |
+| The carousel stayed blurry after a few slow frames | Resolution is chosen by `quality.ts`, which ignores isolated stalls and climbs back; covered by unit tests |
+| Half-finished states were visible when scrolling stopped between two projects | Moves are timed and always complete |
+| The floating navigation sat on top of body text | The name and links are solid ink pills |
+| A stage that moves by itself needs a way to stop it | One Pause button stops the timer and all model motion; the timer also waits for hover, keyboard focus and dragging |
+| Still open | On the home stage, text of projects that are not showing is hidden from assistive technology until they are shown; the tabs name every project and link to it |
+| Still open | Nothing has been seen on a real GPU or a real phone |
+
+The review of version 3 is in the history of this file.
 
 The review of version 2 follows. Its findings about content, accuracy and accessibility still apply; its colour and type rules do not.
 

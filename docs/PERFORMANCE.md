@@ -12,24 +12,26 @@ These are laboratory results under those conditions. They are not field data, an
 
 ## Results
 
-Version 3, the pinned showcase.
+Version 4, the self-playing stage. One run of the final build.
 
 | Page | Form | Performance | Accessibility | Best practices | SEO | LCP | TBT | CLS | Transferred |
 |---|---|---|---|---|---|---|---|---|---|
-| `/` | mobile | 100 | 100 | 100 | 100 | 1.20 s | 27 ms | 0 | 309 kB |
-| `/` | desktop | 89 | 100 | 100 | 100 | 0.37 s | 269 ms | 0.001 | 612 kB |
-| `/work/forge/` | mobile | 100 | 100 | 100 | 100 | 1.21 s | 2 ms | 0 | 286 kB |
-| `/work/forge/` | desktop | 100 | 100 | 100 | 100 | 0.44 s | 1 ms | 0 | 452 kB |
-| `/work/aero/` | mobile | 100 | 100 | 100 | 100 | 1.28 s | 0 ms | 0.001 | 200 kB |
-| `/work/aero/` | desktop | 100 | 100 | 100 | 100 | 0.30 s | 0 ms | 0 | 359 kB |
-| `/lab/` | mobile | 100 | 100 | 100 | 100 | 1.11 s | 0 ms | 0 | 169 kB |
-| `/lab/` | desktop | 100 | 100 | 100 | 100 | 0.29 s | 0 ms | 0 | 169 kB |
-| `/recruiter/` | mobile | 100 | 100 | 100 | 100 | 0.91 s | 0 ms | 0 | 133 kB |
-| `/recruiter/` | desktop | 100 | 100 | 100 | 100 | 0.25 s | 0 ms | 0 | 133 kB |
+| `/` | mobile | 100 | 100 | 100 | 100 | 1.21 s | 0 ms | 0.003 | 309 kB |
+| `/` | desktop | 88 | 100 | 100 | 100 | 0.34 s | 287 ms | 0 | 475 kB |
+| `/work/` | mobile | 100 | 100 | 100 | 100 | 1.28 s | 0 ms | 0 | 264 kB |
+| `/work/` | desktop | 100 | 100 | 100 | 100 | 0.24 s | 0 ms | 0 | 280 kB |
+| `/work/forge/` | mobile | 96 | 100 | 100 | 100 | 2.71 s | 0 ms | 0 | 297 kB |
+| `/work/forge/` | desktop | 100 | 100 | 100 | 100 | 0.29 s | 1 ms | 0 | 466 kB |
+| `/lab/` | mobile | 100 | 100 | 100 | 100 | 1.51 s | 14 ms | 0 | 201 kB |
+| `/lab/` | desktop | 100 | 100 | 100 | 100 | 0.37 s | 0 ms | 0 | 346 kB |
+| `/recruiter/` | mobile | 100 | 100 | 100 | 100 | 0.90 s | 0 ms | 0 | 147 kB |
+| `/recruiter/` | desktop | 100 | 100 | 100 | 100 | 0.25 s | 0 ms | 0 | 147 kB |
 
 The raw output is in `docs/performance/lighthouse.json`. Interaction to Next Paint is a field metric and was not measured.
 
-**The desktop home page is below the 95 target in this environment.** Across three runs of the final build it scored 79, 89 and 92, with 220 to 500 ms of blocking time. All of it is the carousel starting up on a software renderer: seven models, their shaders and the first frames. The phone result is 100 because a phone shows still images until 3D is asked for. A machine with a graphics card should do much better, but that has not been measured.
+**The desktop home page is below the 95 target in this environment.** It scored 88, with 287 ms of blocking time. All of it is the carousel starting up on a software renderer: seven models, their shaders and the first frames. The phone result is 100 because a phone shows still images until 3D is asked for. A machine with a graphics card should do much better, but that has not been measured.
+
+On the same software renderer the carousel drew at 0.6 to 0.75 of a CSS pixel, which is why the captures in `docs/screenshots` look soft. `src/scene/quality.ts` raises that to the display's own density, up to 2, when frames take under 18.5 ms.
 
 ## Against the first site
 
