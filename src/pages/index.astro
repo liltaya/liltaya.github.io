@@ -33,7 +33,6 @@ const path = [
   <Experience />
 
   <section class="light lab" aria-labelledby="lab-title">
-    <div class="shape" aria-hidden="true"></div>
     <div class="wrap grid">
       <div class="lab-copy">
         <span class="label"><i class="dot" aria-hidden="true"></i> The Engineering Lab</span>
@@ -46,7 +45,7 @@ const path = [
         </ul>
         <a class="btn primary" href="/lab/">Enter the lab <span class="arrow" aria-hidden="true">→</span></a>
       </div>
-      <div class="lab-preview">
+      <div class="lab-preview dark">
         <div class="preview-head">
           <DemoBadge kind="recorded" />
           <span class="label">Experiment 001 · fault at 10 min</span>
@@ -123,30 +122,10 @@ const path = [
 </Base>
 
 <style>
-  .dot {
-    display: inline-block;
-    width: 0.5rem;
-    height: 0.5rem;
-    margin-right: 0.5em;
-    border-radius: 50%;
-    background: var(--accent);
-  }
-
   section.light {
     position: relative;
     padding-block: var(--s-10);
     overflow: hidden;
-  }
-
-  /* The big quarter-circle that carries the eye from the dark stage into the light page. */
-  .shape {
-    position: absolute;
-    left: -22vw;
-    top: -8rem;
-    width: min(72vw, 62rem);
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: var(--graphite);
   }
 
   .lab .wrap {
@@ -176,9 +155,6 @@ const path = [
     padding: clamp(1.25rem, 2.5vw, 2.25rem);
     border-radius: var(--r);
     background: var(--obsidian);
-    box-shadow:
-      0 0 0 1px var(--line),
-      0 2rem 5rem rgb(12 18 48 / 0.12);
   }
 
   .preview-head {
@@ -201,13 +177,16 @@ const path = [
 
   .statement {
     margin-top: var(--s-5);
-    max-width: 18ch;
+    max-width: 16ch;
     font-size: var(--t-h1);
+    font-weight: 900;
+    line-height: 0.9;
+    text-transform: uppercase;
   }
 
   .statement em {
-    font-style: italic;
-    color: var(--muted);
+    font-style: normal;
+    color: var(--cobalt);
   }
 
   .aside {
@@ -240,8 +219,10 @@ const path = [
     height: 2.5rem;
     margin-bottom: var(--s-5);
     border-radius: 50%;
-    box-shadow: inset 0 0 0 1px var(--line-strong);
+    background: var(--cobalt);
     font-size: var(--t-small);
+    font-weight: 600;
+    color: var(--bone);
   }
 
   .path {

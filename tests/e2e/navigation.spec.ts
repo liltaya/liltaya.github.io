@@ -34,13 +34,15 @@ test('primary navigation reaches every section', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Taisiia Mamenko');
 });
 
-test('the hero carries the name, the headline, both calls to action and verified links', async ({ page }) => {
-  await page.goto('/');
+test('the hero carries the name, the headline, the calls to action and verified links', async ({ page, isMobile }) => {
+  await page.goto('/?3d=off');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Taisiia\s*Mamenko/);
   const hero = page.locator('.xp-hero');
-  await expect(hero.getByRole('heading', { level: 1 })).toContainText('Taisiia Mamenko');
-  await expect(hero.getByRole('heading', { level: 1 })).toContainText('Engineering beyond the screen.');
-  await expect(hero.getByRole('link', { name: /View selected work/ })).toHaveAttribute('href', '#show-forge');
-  await expect(hero.getByRole('link', { name: /Download résumé/ })).toHaveAttribute('href', '/Taisiia_Mamenko_Resume.pdf');
+  await expect(hero.getByText('Engineering beyond the screen.')).toBeVisible();
+  await expect(hero.getByRole('link', { name: 'See the work' })).toHaveAttribute('href', '#show-forge');
+  await expect(hero.getByRole('link', { name: 'Résumé' })).toHaveAttribute('href', '/Taisiia_Mamenko_Resume.pdf');
+  // On a phone the recruiter view is reached from the navigation instead.
+  if (!isMobile) await expect(hero.getByRole('link', { name: 'Recruiter view' })).toHaveAttribute('href', '/recruiter/');
   await expect(hero.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/liltaya');
   await expect(hero.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', /linkedin\.com\/in\/taya-mamenko/);
 });

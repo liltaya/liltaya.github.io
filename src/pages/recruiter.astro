@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
 import { projects } from '../content/projects';
 import { site } from '../lib/site';
 
@@ -25,19 +26,15 @@ const coursework = [
 ---
 
 <Base title="Recruiter view" description={`${site.name}: education, skills, strongest projects, experience and availability on one printable page.`} type="profile" theme="light">
-  <div class="wrap sheet">
-    <header class="top">
-      <div>
-        <span class="label"><b>Recruiter view</b> · one page, no 3D</span>
-        <h1>{site.name}</h1>
-        <p class="role">{site.role}</p>
-      </div>
-      <div class="actions no-print">
-        <a class="btn primary" href={site.resume}>Download résumé (PDF)</a>
-        <button type="button" class="btn" data-print>Print this page</button>
-      </div>
-    </header>
+  <PageHero label="Recruiter view · one page, no 3D" lines={site.name.split(' ')}>
+    <p slot="lede">{site.role}</p>
+    <div class="actions no-print">
+      <a class="btn primary" href={site.resume}>Download résumé (PDF)</a>
+      <button type="button" class="btn" data-print>Print this page</button>
+    </div>
+  </PageHero>
 
+  <div class="wrap sheet">
     <dl class="quick">
       <div><dt class="label">Available</dt><dd>{site.availability}<br /><span class="muted">{site.availabilityNote}</span></dd></div>
       <div><dt class="label">Education</dt><dd>{site.education.degree}<br /><span class="muted">{site.education.school}, graduating {site.education.graduating}</span></dd></div>
@@ -115,25 +112,7 @@ const coursework = [
   .sheet {
     display: grid;
     gap: var(--s-7);
-    padding-block: calc(var(--nav-h) + var(--s-6)) var(--s-10);
-  }
-
-  .top {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: end;
-    gap: var(--s-5);
-  }
-
-  h1 {
-    margin-block: var(--s-3) var(--s-2);
-    font-size: clamp(2.75rem, 1.8rem + 4vw, 5rem);
-  }
-
-  .role {
-    font-size: var(--t-lede);
-    color: var(--muted);
+    padding-block: var(--s-6) var(--s-9);
   }
 
   .actions {
@@ -160,16 +139,20 @@ const coursework = [
   }
 
   .quick dd.num {
-    font-family: var(--serif);
-    font-size: 2rem;
+    font-family: var(--display);
+    font-size: 2.4rem;
+    font-weight: 800;
     line-height: 1;
     color: var(--text);
   }
 
   h2.label {
     margin-bottom: var(--s-3);
-    font-size: var(--t-micro);
-    font-stretch: 100%;
+    font-family: var(--display);
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    text-transform: none;
     color: var(--cyan);
   }
 
@@ -204,9 +187,10 @@ const coursework = [
   }
 
   .p-name {
-    font-family: var(--serif);
+    font-family: var(--display);
     font-size: var(--t-h3);
-    letter-spacing: -0.008em;
+    font-weight: 800;
+    line-height: 1;
   }
 
   .stack,

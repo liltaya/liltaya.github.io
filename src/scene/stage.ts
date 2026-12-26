@@ -24,6 +24,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { builders, makePlatform, type Model, type ModelKey } from './models.js';
+import { createQuality } from './quality';
 
 export interface StageModel {
   key: ModelKey;
@@ -47,6 +48,8 @@ export interface StageOptions {
   distance?: number;
   target?: [number, number, number];
   turntable?: boolean;
+  /** Colour the distance fades to: the colour of the page behind the stage. */
+  fog?: string;
   floor?: boolean;
   /** Freeze the animation at this many seconds, for poster captures. */
   freezeAt?: number;
@@ -57,8 +60,7 @@ export interface StageHandle {
   setPaused(paused: boolean): void;
 }
 
-const OBSIDIAN = 0x0a0f33;
-const MAX_DPR = 2;
+const OBSIDIAN = 0x0c1230;
 
 function floorGrid(): LineSegments {
   const half = 24;
@@ -107,20 +109,23 @@ export function mountStage(root: HTMLElement, options: StageOptions): StageHandl
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
 
-  // Slow machines, software renderers included, may go below one device pixel per pixel.
-  const minDpr = 0.6;
-  let dpr = Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : MAX_DPR);
-  renderer.setPixelRatio(dpr);
+  let width = 0;
+  let height = 0;
+  const quality = createQuality((dpr) => {
+    renderer.setPixelRatio(dpr);
+    if (width) renderer.setSize(width, height, false);
+    root.dataset.dpr = dpr.toFixed(2);
+  }, coarse);
 
   const scene = new Scene();
-  scene.fog = new Fog(OBSIDIAN, 13, 30);
+  scene.fog = new Fog(options.fog ? new Color(options.fog) : OBSIDIAN, 13, 30);
   const camera = new PerspectiveCamera(30, 1, 0.5, 80);
 
   scene.add(new HemisphereLight(0xffffff, 0x2a3aa0, 1.35));
   const key = new DirectionalLight(0xffffff, 2.5);
   key.position.set(-6, 9, 6);
   scene.add(key);
-  const rim = new DirectionalLight(new Color(0xff6a3d), 1.3);
+  const rim = new DirectionalLight(new Color(0xff5b14), 1.3);
   rim.position.set(8, 4, -10);
   scene.add(rim);
 
@@ -158,8 +163,6 @@ export function mountStage(root: HTMLElement, options: StageOptions): StageHandl
   let yaw = baseYaw;
   let pitch = options.pitch ?? 0.3;
   const distance = options.distance ?? 13;
-  let width = 0;
-  let height = 0;
 
   let ready = false;
   let disposed = false;
@@ -171,8 +174,6 @@ export function mountStage(root: HTMLElement, options: StageOptions): StageHandl
   let dirty = true;
   let clock = options.freezeAt ?? 0;
   let last = 0;
-  let slowFrames = 0;
-  let fastFrames = 0;
   let firstFrame = true;
   let swayPhase = 0;
   const projected = new Vector3();
@@ -208,30 +209,6 @@ export function mountStage(root: HTMLElement, options: StageOptions): StageHandl
     }
   }
 
-  function adapt(delta: number): void {
-    // Lower the pixel ratio after a run of slow frames, raise it again after a long run of fast ones.
-    if (delta > 0.028) {
-      slowFrames += delta > 0.055 ? 9 : 1;
-      fastFrames = 0;
-    } else if (delta < 0.014) {
-      fastFrames += 1;
-      slowFrames = 0;
-    }
-    const ceiling = Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : MAX_DPR);
-    if (slowFrames > 24 && dpr > minDpr) {
-      dpr = Math.max(minDpr, dpr - 0.2);
-      slowFrames = 0;
-    } else if (fastFrames > 300 && dpr < ceiling) {
-      dpr = Math.min(ceiling, dpr + 0.2);
-      fastFrames = 0;
-    } else {
-      return;
-    }
-    renderer.setPixelRatio(dpr);
-    renderer.setSize(width, height, false);
-    root.dataset.dpr = dpr.toFixed(2);
-  }
-
   function frame(now: number): void {
     const delta = last ? Math.min((now - last) / 1000, 0.1) : 0;
     last = now;
@@ -245,7 +222,7 @@ export function mountStage(root: HTMLElement, options: StageOptions): StageHandl
           yaw += (baseYaw + Math.sin(swayPhase) * 0.28 - yaw) * Math.min(1, delta * 1.5);
         }
       }
-      adapt(delta);
+      quality.frame(delta, now);
     } else if (!dirty) {
       return;
     }
@@ -257,7 +234,6 @@ export function mountStage(root: HTMLElement, options: StageOptions): StageHandl
     if (firstFrame) {
       firstFrame = false;
       root.dataset.state = 'live';
-      root.dataset.dpr = dpr.toFixed(2);
     }
   }
 

@@ -1,28 +1,23 @@
 ---
 import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ModelStage from '../components/ModelStage.astro';
 ---
 
 <Base title="Page not found" description="This page does not exist.">
-  <div class="wrap missing">
-    <span class="label"><b>404</b> · no such page</span>
-    <h1>Nothing is filed here.</h1>
-    <p class="lede muted">The address may be from the previous version of this site. These still exist:</p>
+  <PageHero label="404 · no such page" lines={['Nothing', 'is filed', 'here.']} tall>
+    <p slot="lede">The address may be from the previous version of this site. These still exist:</p>
     <div class="row">
       <a class="btn primary" href="/">Home</a>
       <a class="btn" href="/work/">Work</a>
       <a class="btn" href="/lab/">The Engineering Lab</a>
       <a class="btn" href="/recruiter/">Recruiter view</a>
     </div>
-  </div>
+    <ModelStage
+      slot="art"
+      poster="robot"
+      alt="Model of the stair-climbing robot, still climbing."
+      options={{ motion: 'orbit', turntable: true, fog: '#1e33b8', models: [{ key: 'robot' }], distance: 14.5, pitch: 0.3, yaw: -0.6, target: [0, 1.45, 0] }}
+    />
+  </PageHero>
 </Base>
-
-<style>
-  .missing {
-    display: grid;
-    gap: var(--s-5);
-    justify-items: start;
-    padding-block: calc(var(--nav-h) + var(--s-8)) var(--s-10);
-    min-height: 60vh;
-    align-content: center;
-  }
-</style>

@@ -2,11 +2,11 @@
 
 Source for my portfolio: **[liltaya.github.io](https://liltaya.github.io)**
 
-A static site built with Astro. Every page is plain HTML first. The home page opens on one pinned screen: scrolling, or the rail of project names, turns a 3D carousel of the project models, drawn in code with three.js, from one project to the next. The 3D loads afterwards on desktops and on request on phones. The Engineering Lab replays data that the projects themselves produced, and every demonstration says whether it is live, simplified, recorded or illustrative.
+A static site built with Astro. Every page is plain HTML first. The home page is one screen that plays by itself: a camera visits a 3D carousel of the project models, drawn in code with three.js, one project after another, and tabs, arrow keys or the models themselves choose a project directly. The 3D loads afterwards on desktops and on request on phones. The Engineering Lab replays data that the projects themselves produced, and every demonstration says whether it is live, simplified, recorded or illustrative.
 
 | Page | What it is |
 |---|---|
-| `/` | The pinned showcase of all seven projects, the lab preview, approach and path |
+| `/` | The self-playing stage of all seven projects, the lab preview, approach and path |
 | `/work/` and `/work/<project>/` | Seven case studies; FORGE and BuildScope in full, AERO as work in progress |
 | `/lab/` | Three interactive benches and the link to the live FORGE engine |
 | `/recruiter/` | Education, skills, projects, experience and contact on one printable page |
@@ -46,7 +46,8 @@ src/content/notes/          Engineering Notes in Markdown; drafts are never buil
 src/data/                   recorded datasets: FORGE experiment 001, BuildScope demo history
 src/lib/                    pump model, chart helpers, site facts
 src/scene/models.js         the project models, drawn in code
-src/scene/showcase.ts       the home page carousel: every model on one ring, driven by the scroll
+src/scene/showcase.ts       the home page carousel: every model on one ring, with its screenshots
+src/scene/quality.ts        picks the drawing resolution from measured frame times
 src/scene/stage.ts          the single-model stage on case studies
 src/components/             benches, architecture diagram, model stage, figures, equations
 src/pages/                  routes
@@ -68,6 +69,6 @@ docs/                       audit, architecture, review, performance, deployment
 
 Deployment is described in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-Fonts: Instrument Serif, Instrument Sans and JetBrains Mono, all under the SIL Open Font License 1.1, installed from Fontsource.
+Fonts: Big Shoulders (in `src/assets/fonts`, carried over from the first version of this site), Instrument Sans and JetBrains Mono (from Fontsource), all under the SIL Open Font License 1.1.
 
 Taisiia (Taya) Mamenko, Engineering Science, Simon Fraser University

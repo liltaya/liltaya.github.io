@@ -2,11 +2,11 @@
 import { site } from '../lib/site';
 ---
 
-<footer class="foot no-print" id="contact">
+<footer class="foot orange no-print" id="contact">
   <div class="wrap">
     <div class="grid top">
       <div class="lead">
-        <span class="label"><b>Contact</b></span>
+        <span class="label">Contact</span>
         <h2>Available for a co‑op, {site.availability}.</h2>
         <p class="muted">{site.availabilityNote}. Email is the fastest way to reach me.</p>
       </div>
@@ -29,40 +29,53 @@ import { site } from '../lib/site';
 
 <style>
   .foot {
-    padding-block: var(--s-10) var(--s-6);
-    background:
-      radial-gradient(90% 120% at 85% 0%, rgb(61 91 255 / 0.55), transparent 60%),
-      linear-gradient(180deg, #0a1036, #080d2b);
-    color: #f6f3ec;
-    --text: #f6f3ec;
-    --muted: #aab4de;
-    --cyan: #9fb6ff;
-    --line: rgb(246 243 236 / 0.14);
-    --line-strong: rgb(246 243 236 / 0.28);
+    padding-block: var(--s-9) var(--s-6);
+    background: var(--obsidian);
+  }
+
+  .foot .label,
+  .foot .muted {
+    color: var(--muted);
   }
 
   .lead {
-    grid-column: 1 / span 7;
+    grid-column: 1 / span 6;
   }
 
   .lead h2 {
     margin-block: var(--s-4) var(--s-4);
     max-width: 16ch;
+    font-size: var(--t-h2);
+    font-weight: 900;
+    line-height: 0.9;
+    text-transform: uppercase;
+  }
+
+  .foot a:hover {
+    color: var(--text);
+    text-decoration-line: underline;
+  }
+
+  .foot :focus-visible {
+    outline-color: var(--ink);
   }
 
   .ways {
-    grid-column: 9 / -1;
+    grid-column: 8 / -1;
     align-self: end;
   }
 
   .email {
     display: inline-block;
-    font-family: var(--serif);
-    font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
-    line-height: 1.1;
+    font-family: var(--display);
+    font-size: clamp(2rem, 1.2rem + 2.4vw, 3.25rem);
+    font-weight: 800;
+    line-height: 1;
     color: var(--text);
-    text-decoration-color: var(--accent);
-    overflow-wrap: anywhere;
+    text-decoration-thickness: 0.08em;
+    text-decoration-color: currentcolor;
+    text-underline-offset: 0.12em;
+    white-space: nowrap;
   }
 
   .links {

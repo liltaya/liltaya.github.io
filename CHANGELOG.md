@@ -1,5 +1,41 @@
 # Changelog
 
+## 4.0.0, unreleased (branch `portfolio-4`)
+
+A rework of version 3 after two rounds of feedback: the pages did not look like one site, moving through the home page depended on scrolling, and there were layout bugs at common window sizes. Not deployed.
+
+### Changed
+
+- **The home page plays by itself.** It is one screen. The camera starts far above a ring of all seven models, flies in, and then visits one project after another on a timer. Tabs, Previous and Next, the arrow keys and the models themselves choose a project directly. One Pause button stops the timer and every moving model. Nothing on the page is revealed by scrolling.
+- **The first site's look is back, on every page:** cobalt, ink, bone and one orange, Big Shoulders for display type, the ink pill navigation, the orange contact band, and each name drawn oversized behind its model.
+- Work, Lab, Notes, Recruiter, the 404 page and every case study now open on the same kind of band and share the same cards, pills and buttons.
+- Moving between pages is animated where the browser supports cross-document view transitions.
+
+### Added
+
+- Screenshots of each project's real software hang beside its model on the home stage, up to three per project.
+- Two new models: a lab bench with an oscilloscope for the Engineering Lab, and a stack of notes with a pencil for Engineering Notes. The 404 page shows the stair robot.
+- Shapes adrift around the ring, so the flight between projects has something to pass.
+- On the Work page: filters (newest, built alone, SFU teams) and tiles that lean toward the pointer.
+- On case studies and the lab: a contents bar that follows the reader and marks the current section, and a reading-progress line at the top of the window.
+- Picking a model in the overview with the pointer, and dragging the model in front to turn it.
+
+### Fixed
+
+- Text and the three facts no longer overlap the model at window widths around 1000 to 1200 px. The page reserves a spot for the model and the scene draws it exactly there, at every size.
+- The carousel could lock itself at its lowest resolution after a few slow frames and stay blurry. Resolution is now managed by `src/scene/quality.ts`: it ignores isolated stalls and climbs back when frames are fast.
+- The navigation no longer sits unreadably on top of body text: the name and the links are solid pills.
+- Half-finished states between two projects are gone, because moves are timed and always complete.
+
+### Removed
+
+- The pinned, scroll-driven showcase, the per-project gradients, the glass lenses and Instrument Serif.
+
+### Known limitations
+
+- On a machine without a GPU the desktop home page scored 88 on Lighthouse performance, below the 95 target. See `docs/PERFORMANCE.md`.
+- Nothing has been measured on a real GPU or a real phone.
+
 ## 3.0.0, unreleased (branch `portfolio-3`)
 
 A redesign of version 2, which was live for a few minutes and read as cold. Not deployed.

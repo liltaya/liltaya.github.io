@@ -1,6 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import ModelStage from '../../components/ModelStage.astro';
 
 const notes = (await getCollection('notes', ({ data }) => !data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const gh = 'https://github.com/liltaya';
@@ -19,13 +21,16 @@ const documents = [
 ---
 
 <Base title="Engineering Notes" description="Engineering Notes by Taisiia Mamenko, and the working documents kept beside each project: models, validation, decisions and architecture." theme="light">
-  <header class="wrap head">
-    <span class="label"><b>Engineering Notes</b></span>
-    <h1>Notes from the bench.</h1>
-    <p class="lede muted">
-      Longer write-ups on simulation, validation and the trade-offs behind each system. Nothing is published here until it has been written and checked by me.
-    </p>
-  </header>
+  <PageHero label="Engineering Notes" lines={['Notes from', 'the bench.']} theme="dark">
+    <p slot="lede">Longer write-ups on simulation, validation and the trade-offs behind each system. Nothing is published here until it has been written and checked by me.</p>
+    <ModelStage
+      slot="art"
+      poster="notes"
+      eager
+      alt="Model of a stack of paper with a pencil writing the top sheet line by line."
+      options={{ motion: 'orbit', turntable: true, models: [{ key: 'notes' }], distance: 14.5, pitch: 0.42, yaw: -0.5, target: [0, 0.9, 0] }}
+    />
+  </PageHero>
 
   <div class="wrap body">
     <section aria-labelledby="published">
@@ -55,7 +60,7 @@ const documents = [
         {
           documents.map((document) => (
             <li>
-              <a href={document.href} rel="noopener">
+              <a class="card" href={document.href} rel="noopener">
                 <span class="label">{document.project} · {document.topic}</span>
                 <span class="title">{document.title} <span aria-hidden="true">↗</span></span>
                 <span class="muted">{document.text}</span>
@@ -69,73 +74,77 @@ const documents = [
 </Base>
 
 <style>
-  .head {
-    display: grid;
-    gap: var(--s-5);
-    padding-block: calc(var(--nav-h) + var(--s-7)) var(--s-7);
-  }
-
   .body {
     display: grid;
     gap: var(--s-8);
-    padding-bottom: var(--s-10);
+    padding-block: var(--s-7) var(--s-9);
   }
 
   h2.label {
-    margin-bottom: var(--s-3);
-    font-size: var(--t-micro);
-    font-stretch: 100%;
-    color: var(--cyan);
+    margin-bottom: var(--s-4);
+    font-family: var(--display);
+    font-size: var(--t-h3);
+    font-weight: 800;
+    letter-spacing: 0.005em;
+    text-transform: none;
+    color: var(--text);
   }
 
   .empty {
     padding: var(--s-5);
-    border-radius: var(--r-s);
-    border: 1px dashed var(--line-strong);
+    border-radius: var(--r);
+    border: 2px dashed var(--line-strong);
     color: var(--muted);
     max-width: var(--measure);
   }
 
-  .notes,
-  .docs {
+  .notes {
     border-top: 1px solid var(--line-strong);
   }
 
   .docs {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: clamp(2rem, 5vw, 5rem);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: clamp(0.75rem, 1.4vw, 1.25rem);
   }
 
-  .notes a,
-  .docs a {
+  .notes a {
     display: grid;
     gap: 0.35rem;
-    height: 100%;
     padding-block: var(--s-5);
     border-bottom: 1px solid var(--line);
     text-decoration: none;
   }
 
+  .docs a {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    height: 100%;
+    padding: var(--s-5);
+  }
+
   .title {
-    font-family: var(--serif);
+    font-family: var(--display);
     font-size: var(--t-h3);
-    line-height: 1.12;
+    font-weight: 800;
+    line-height: 1.02;
     color: var(--text);
   }
 
-  a:hover .title {
-    color: var(--cyan);
+  .docs a:hover {
+    background: var(--cobalt);
+    --text: #f3eee3;
+    --muted: #d3daf6;
+    color: var(--text);
+  }
+
+  .docs a:hover .label {
+    color: var(--muted);
   }
 
   .docs .muted,
   .notes .muted {
     font-size: 0.9375rem;
-  }
-
-  @media (max-width: 54rem) {
-    .docs {
-      grid-template-columns: 1fr;
-    }
   }
 </style>
